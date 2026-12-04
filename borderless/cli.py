@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import json
+import warnings
 from pathlib import Path
+from typing import Sequence
 
 import click
 from rich.console import Console
@@ -17,6 +20,15 @@ from .evaluator import EvaluationReport, evaluate
 from .intl_visas import COUNTRY_NAMES, resolve_country
 from .policy import visa_availability
 from .profile_loader import load_profile
+from .schema import (
+    SCHEMA_VERSION,
+    load_profile_with_warnings,
+    pathways_catalog,
+    profile_json_schema,
+    profile_template_yaml,
+    report_to_dict,
+    validate_profile_detailed,
+)
 
 console = Console()
 
@@ -252,10 +264,24 @@ def _print_llm_review(analysis: str, label: str, provider: str) -> None:
     console.print()
 
 
-def _print_report(report: EvaluationReport, country: str | None = None) -> None:
-    title = "Visa Eligibility Evaluation"
-    if country:
-        title = f"{COUNTRY_NAMES[country]} — Visa Eligibility"
+def _normalize_countries(country: str | Sequence[str] | None) -> list[str] | None:
+    if country is None:
+        return None
+    if isinstance(country, str):
+        return [country]
+    items = list(dict.fromkeys(country))
+    return items or None
+
+
+def _print_report(report: EvaluationReport, country: str | Sequence[str] | None = None) -> None:
+    selected = _normalize_countries(country)
+    if selected is None:
+        title = "Visa Eligibility Evaluation"
+    elif len(selected) == 1:
+        title = f"{COUNTRY_NAMES[selected[0]]} — Visa Eligibility"
+    else:
+        labels = ", ".join(COUNTRY_NAMES[c] for c in selected)
+        title = f"{labels} — Visa Eligibility"
 
     console.print(
         Panel(
@@ -265,9 +291,9 @@ def _print_report(report: EvaluationReport, country: str | None = None) -> None:
         )
     )
 
-    show_us = country in (None, "us")
-    show_intl_overview = country is None
-    show_intl_country = country is not None and country != "us"
+    show_us = selected is None or "us" in selected
+    show_intl_overview = selected is None
+    intl_codes = [c for c in (selected or []) if c != "us"]
 
     if show_us:
         _print_summary(report)
@@ -275,45 +301,175 @@ def _print_report(report: EvaluationReport, country: str | None = None) -> None:
         _print_eb1b(report)
         _print_niw(report)
         _print_o1a(report)
-        if country is None:
+        if selected is None:
             _print_us_context()
 
     if show_intl_overview:
         _print_intl_overview(report)
-    elif show_intl_country:
-        _print_intl_country(report, country)
+    else:
+        for code in intl_codes:
+            _print_intl_country(report, code)
 
     if show_us:
         _print_visa_availability(report)
 
 
-
-@click.command()
+@click.group(invoke_without_command=True)
 @common_options
-@click.option("-c", "--country", default=None, metavar="CODE",
-              help="Show only this country (us, au, fr, ae/dubai, ...). Omit for all.")
-def main(profile: str, country: str | None, review: bool, provider: str, model: str | None) -> None:
+@click.option(
+    "-c",
+    "--country",
+    "countries",
+    multiple=True,
+    metavar="CODE",
+    help="Filter to one or more countries (repeatable: --country uk --country fr). Omit for all.",
+)
+@click.option(
+    "--json",
+    "as_json",
+    is_flag=True,
+    help="Output structured JSON instead of terminal tables.",
+)
+@click.pass_context
+def main(
+    ctx: click.Context,
+    profile: str,
+    countries: tuple[str, ...],
+    review: bool,
+    provider: str,
+    model: str | None,
+    as_json: bool,
+) -> None:
     """Evaluate visa eligibility (US EB-1A/EB-1B/NIW/O-1A + international alternatives)."""
+    if ctx.invoked_subcommand is not None:
+        return
+
     try:
-        country_code = resolve_country(country) if country else None
-        data = load_profile(Path(profile))
-        report = evaluate(data, country=country_code)
+        resolved = [resolve_country(c) for c in countries]
+        country_codes = list(dict.fromkeys(c for c in resolved if c is not None)) or None
+        if as_json:
+            data, profile_warnings = load_profile_with_warnings(Path(profile))
+        else:
+            data, profile_warnings = load_profile(Path(profile)), []
+        eval_country: str | list[str] | None = (
+            None
+            if country_codes is None
+            else (country_codes[0] if len(country_codes) == 1 else country_codes)
+        )
+        if as_json:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", UserWarning)
+                report = evaluate(data, country=eval_country)
+        else:
+            report = evaluate(data, country=eval_country)
     except (ValueError, OSError) as exc:
+        if as_json:
+            click.echo(json.dumps({"schema_version": SCHEMA_VERSION, "error": str(exc)}, indent=2, ensure_ascii=False))
+            ctx.exit(1)
         raise click.ClickException(str(exc)) from exc
-    _print_report(report, country=country_code)
+
+    review_country = country_codes[0] if country_codes and len(country_codes) == 1 else None
+    if as_json:
+        llm_payload = None
+        if review:
+            from .llm_review import llm_review
+
+            try:
+                analysis = llm_review(report, data, provider=provider, model=model, country=review_country)
+            except ValueError as exc:
+                click.echo(json.dumps({"schema_version": SCHEMA_VERSION, "error": str(exc)}, indent=2, ensure_ascii=False))
+                ctx.exit(1)
+            llm_payload = {"provider": provider, "model": model, "analysis": analysis}
+        payload = report_to_dict(
+            report,
+            profile_warnings=profile_warnings,
+            countries=country_codes,
+            llm_review=llm_payload,
+        )
+        click.echo(json.dumps(payload, indent=2, ensure_ascii=False))
+        return
+
+    _print_report(report, country=country_codes)
 
     if review:
         from .llm_review import llm_review
 
-        label = COUNTRY_NAMES.get(country_code, "all countries") if country_code else "all countries"
+        label = (
+            ", ".join(COUNTRY_NAMES[c] for c in country_codes)
+            if country_codes
+            else "all countries"
+        )
         try:
             with console.status(f"[bold cyan]Requesting LLM review ({provider}, {label})..."):
-                analysis = llm_review(report, data, provider=provider, model=model, country=country_code)
+                analysis = llm_review(report, data, provider=provider, model=model, country=review_country)
         except ValueError as exc:
             raise click.ClickException(str(exc)) from exc
         _print_llm_review(analysis, label, provider)
     else:
         console.print("\n  [dim]Run with --review for LLM-powered analysis and action plan.[/dim]\n")
+
+
+@main.command("schema")
+@click.option(
+    "--format",
+    "fmt",
+    type=click.Choice(["json", "yaml"], case_sensitive=False),
+    default="json",
+    help="Output JSON Schema (default) or an annotated profile.yaml template.",
+)
+def schema_cmd(fmt: str) -> None:
+    """Print the profile.yaml JSON Schema or annotated YAML template."""
+    if fmt.lower() == "yaml":
+        click.echo(profile_template_yaml(), nl=False)
+    else:
+        click.echo(json.dumps(profile_json_schema(), indent=2, ensure_ascii=False))
+
+
+@main.command("validate")
+@click.option(
+    "-p",
+    "--profile",
+    default="profile.yaml",
+    type=click.Path(dir_okay=False),
+    help="Path to profile YAML file.",
+)
+@click.option("--json", "as_json", is_flag=True, help="Output validation result as JSON.")
+@click.pass_context
+def validate_cmd(ctx: click.Context, profile: str, as_json: bool) -> None:
+    """Validate a profile.yaml file and report errors or metric warnings."""
+    result = validate_profile_detailed(Path(profile))
+    if as_json:
+        click.echo(json.dumps(result, indent=2, ensure_ascii=False))
+    else:
+        if result["valid"]:
+            console.print(f"[green]Valid profile:[/green] {profile}")
+        else:
+            for err in result["errors"]:
+                console.print(f"[red]Error:[/red] {err}")
+        for warn in result["warnings"]:
+            console.print(f"[yellow]Warning:[/yellow] {warn}")
+    if not result["valid"]:
+        ctx.exit(1)
+
+
+@main.command("pathways")
+@click.option("--json", "as_json", is_flag=True, help="Output pathway catalog as JSON.")
+def pathways_cmd(as_json: bool) -> None:
+    """List all supported US and international visa pathways and country codes."""
+    catalog = pathways_catalog()
+    if as_json:
+        click.echo(json.dumps(catalog, indent=2, ensure_ascii=False))
+        return
+    table = Table(title="Supported Visa Pathways", show_lines=True, title_style="bold bright_blue")
+    table.add_column("Code", width=6)
+    table.add_column("Country", min_width=16)
+    table.add_column("Pathway", min_width=30)
+    table.add_column("Grant", width=11)
+    for item in catalog["us"]:
+        table.add_row(item["code"], item["country"], item["pathway"], item["initial_grant"])
+    for item in catalog["international"]:
+        table.add_row(item["code"], item["country"], item["pathway"], item["initial_grant"])
+    console.print(table)
 
 
 if __name__ == "__main__":

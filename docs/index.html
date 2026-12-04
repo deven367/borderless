@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>borderless — Agent-First Visa Evidence Evaluator</title>
+<meta name="description" content="100% local CLI and agent entry point for evaluating US (EB-1A, EB-1B, EB2-NIW, O-1A) and 15 international talent/skilled-migration visa pathways." />
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #ffffff;
+    --card: #f6f8fa;
+    --card-2: #ffffff;
+    --fg: #1f2328;
+    --muted: #59636e;
+    --border: #d1d9e0;
+    --accent: #0969da;
+    --accent-fg: #ffffff;
+    --success: #1a7f37;
+    --success-bg: rgba(26, 127, 55, 0.12);
+    --info: #0969da;
+    --info-bg: rgba(9, 105, 218, 0.12);
+    --warn: #9a6700;
+    --warn-bg: rgba(154, 103, 0, 0.13);
+    --danger: #cf222e;
+    --danger-bg: rgba(207, 34, 46, 0.12);
+    --code-bg: #eff2f5;
+    --radius: 10px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d1117;
+      --card: #161b22;
+      --card-2: #0d1117;
+      --fg: #e6edf3;
+      --muted: #8b949e;
+      --border: #30363d;
+      --accent: #4493f8;
+      --accent-fg: #0d1117;
+      --success: #3fb950;
+      --success-bg: rgba(63, 185, 80, 0.15);
+      --info: #58a6ff;
+      --info-bg: rgba(88, 166, 255, 0.15);
+      --warn: #d29922;
+      --warn-bg: rgba(210, 153, 34, 0.16);
+      --danger: #f85149;
+      --danger-bg: rgba(248, 81, 73, 0.16);
+      --code-bg: #1c2128;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0d1117;
+    --card: #161b22;
+    --card-2: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --border: #30363d;
+    --accent: #4493f8;
+    --accent-fg: #0d1117;
+    --success: #3fb950;
+    --success-bg: rgba(63, 185, 80, 0.15);
+    --info: #58a6ff;
+    --info-bg: rgba(88, 166, 255, 0.15);
+    --warn: #d29922;
+    --warn-bg: rgba(210, 153, 34, 0.16);
+    --danger: #f85149;
+    --danger-bg: rgba(248, 81, 73, 0.16);
+    --code-bg: #1c2128;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .shell {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 28px 20px 56px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .mono-pill {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .privacy-pill {
+    font-size: 12px;
+    color: var(--success);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--success);
+  }
+  .icon-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--fg);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .icon-btn:hover { border-color: var(--accent); }
+  .lead {
+    margin: 0 0 20px;
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 72ch;
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 18px;
+  }
+  .tabs button {
+    appearance: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    color: var(--muted);
+    padding: 9px 14px;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .tabs button:hover { color: var(--fg); }
+  .tabs button[aria-selected="true"] {
+    color: var(--fg);
+    border-color: var(--accent);
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .card + .card { margin-top: 14px; }
+  .label {
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin: 0 0 8px;
+  }
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 16px;
+  }
+  .chip {
+    appearance: none;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--card-2);
+    color: var(--muted);
+    padding: 5px 12px;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .chip:hover { color: var(--fg); }
+  .chip[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--accent-fg);
+    border-color: var(--accent);
+  }
+  .input-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+    align-items: center;
+  }
+  input[type="text"], textarea {
+    font: inherit;
+    color: var(--fg);
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+  }
+  input[type="text"] { min-width: 220px; flex: 1; }
+  textarea {
+    width: 100%;
+    min-height: 110px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    resize: vertical;
+  }
+  .code-box {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .code-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--card);
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--card-2);
+    color: var(--fg);
+    padding: 5px 11px;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-fg);
+    border-color: var(--accent);
+  }
+  pre.prompt {
+    margin: 0;
+    padding: 14px 16px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .step {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+  }
+  .step-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--info);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .step-title { font-weight: 600; margin-bottom: 4px; }
+  .step-desc { font-size: 12.5px; color: var(--muted); }
+  code {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    background: var(--code-bg);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .dropzone {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    background: var(--card-2);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    transition: border-color 120ms ease;
+  }
+  .dropzone.over { border-color: var(--accent); }
+  .dropzone-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .error-banner {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border: 1px solid var(--danger);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    font-size: 13px;
+  }
+  .warn-banner {
+    background: var(--warn-bg);
+    color: var(--warn);
+    border: 1px solid var(--warn);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    font-size: 12.5px;
+  }
+  .candidate-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .candidate-name { font-size: 18px; font-weight: 700; }
+  .candidate-meta { font-size: 13px; color: var(--muted); }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .visa-card {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+  }
+  .visa-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .visa-title { font-weight: 700; font-size: 15px; }
+  .visa-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+  .pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .s-strong { background: var(--success-bg); color: var(--success); }
+  .s-moderate { background: var(--info-bg); color: var(--info); }
+  .s-weak { background: var(--warn-bg); color: var(--warn); }
+  .s-not_met { background: var(--danger-bg); color: var(--danger); }
+  details { margin-top: 8px; }
+  summary {
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--info);
+  }
+  .crit-table, .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin-top: 8px;
+  }
+  .crit-table th, .crit-table td,
+  .data-table th, .data-table td {
+    border: 1px solid var(--border);
+    padding: 7px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .crit-table th, .data-table th {
+    background: var(--card);
+    font-weight: 600;
+    font-size: 12px;
+  }
+  .crit-table tbody tr, .data-table tbody tr { background: var(--card-2); }
+  .ev-list { margin: 0; padding-left: 16px; }
+  .ev-list li + li { margin-top: 3px; }
+  .avail-box {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    font-size: 12.5px;
+    color: var(--muted);
+    white-space: pre-line;
+    margin-bottom: 16px;
+  }
+  footer {
+    margin-top: 22px;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  footer a { color: var(--info); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  [hidden] { display: none !important; }
+  @media (max-width: 640px) {
+    .steps, .grid-2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="brand">
+      <h1>borderless</h1>
+      <span class="mono-pill">uvx borderless</span>
+    </div>
+    <div class="header-right">
+      <span class="privacy-pill"><span class="dot"></span>100% local · zero PII leaves your device</span>
+      <a class="icon-btn" href="https://github.com/deven367/borderless" target="_blank" rel="noopener">GitHub</a>
+      <a class="icon-btn" href="https://github.com/deven367/borderless/blob/main/SKILL.md" target="_blank" rel="noopener">SKILL.md</a>
+      <button class="icon-btn" id="theme-btn" type="button">Theme</button>
+    </div>
+  </header>
+
+  <p class="lead">
+    Score candidate profile evidence across US employment-based visas (<strong>EB-1A</strong>, <strong>EB-1B</strong>, <strong>EB2-NIW</strong>, <strong>O-1A</strong>) and <strong>15 international talent &amp; skilled-migration destinations</strong>. Built as an easy local entry point for coding agents.
+  </p>
+
+  <nav class="tabs" role="tablist" aria-label="borderless views">
+    <button id="t-agent" role="tab" aria-controls="p-agent" aria-selected="true" type="button">1 · Hand off to your Agent</button>
+    <button id="t-viewer" role="tab" aria-controls="p-viewer" aria-selected="false" tabindex="-1" type="button">2 · Local Report Viewer</button>
+    <button id="t-explore" role="tab" aria-controls="p-explore" aria-selected="false" tabindex="-1" type="button">3 · Pathway Explorer</button>
+  </nav>
+
+  <!-- TAB 1: AGENT HANDOFF -->
+  <section id="p-agent" role="tabpanel" aria-labelledby="t-agent">
+    <div class="card">
+      <div class="label">Choose your agent</div>
+      <div class="chip-row" id="agent-chips">
+        <button class="chip" data-agent="claude" aria-pressed="true" type="button">Claude Code / T3 Code</button>
+        <button class="chip" data-agent="codex" aria-pressed="false" type="button">Codex / Cursor</button>
+        <button class="chip" data-agent="cli" aria-pressed="false" type="button">Direct CLI Commands</button>
+      </div>
+
+      <div class="label">Destination scope</div>
+      <div class="chip-row" id="scope-chips">
+        <button class="chip" data-scope="all" aria-pressed="true" type="button">US + 15 Countries</button>
+        <button class="chip" data-scope="us" aria-pressed="false" type="button">US Only</button>
+        <button class="chip" data-scope="eu" aria-pressed="false" type="button">UK + Europe</button>
+        <button class="chip" data-scope="custom" aria-pressed="false" type="button">Custom codes</button>
+      </div>
+
+      <div class="input-row" id="custom-row" hidden>
+        <input type="text" id="custom-codes" placeholder="e.g. us, ca, uk, sg (comma or space separated)" value="us, ca, uk" />
+      </div>
+
+      <div class="code-box">
+        <div class="code-bar">
+          <span id="prompt-label">Paste into your agent inside the folder containing your CV / notes</span>
+          <button class="btn btn-primary" id="copy-btn" type="button">Copy</button>
+        </div>
+        <pre class="prompt" id="prompt-code"></pre>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">STEP 01</div>
+          <div class="step-title">Reads schema</div>
+          <div class="step-desc">Agent calls <code>uvx borderless schema</code> and maps your local CV, Scholar, and letters into <code>profile.yaml</code>.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">STEP 02</div>
+          <div class="step-title">Validates &amp; scores</div>
+          <div class="step-desc">Runs <code>validate --json</code> then <code>borderless --json</code> using deterministic criteria rules.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">STEP 03</div>
+          <div class="step-title">Agent does the rest</div>
+          <div class="step-desc">Your agent reviews gaps, compares countries, and builds a concrete evidence plan—no extra API key needed.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: LOCAL REPORT VIEWER -->
+  <section id="p-viewer" role="tabpanel" aria-labelledby="t-viewer" hidden>
+    <div class="card">
+      <div class="dropzone" id="dropzone">
+        <div>
+          <strong>Drop a local <code>report.json</code></strong>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">
+            Generate with <code>uvx borderless -p profile.yaml --json &gt; report.json</code>. Parsed strictly in-browser.
+          </div>
+        </div>
+        <div class="dropzone-actions">
+          <input type="file" id="file-input" accept=".json,application/json" hidden />
+          <button class="btn" id="pick-file-btn" type="button">Choose JSON file</button>
+          <button class="btn" id="toggle-paste-btn" type="button">Paste JSON</button>
+          <button class="btn btn-primary" id="load-example-btn" type="button">Load example report</button>
+        </div>
+      </div>
+
+      <div id="paste-panel" hidden style="margin-bottom:14px;">
+        <textarea id="paste-input" placeholder="Paste the JSON output from `uvx borderless -p profile.yaml --json` here..."></textarea>
+        <div style="margin-top:8px;display:flex;gap:8px;">
+          <button class="btn btn-primary" id="render-paste-btn" type="button">Render report</button>
+          <button class="btn" id="cancel-paste-btn" type="button">Close</button>
+        </div>
+      </div>
+
+      <div id="viewer-error" class="error-banner" hidden></div>
+      <div id="report-root"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: PATHWAY EXPLORER -->
+  <section id="p-explore" role="tabpanel" aria-labelledby="t-explore" hidden>
+    <div class="card">
+      <div class="input-row">
+        <input type="text" id="explore-search" placeholder="Search country, visa name, or code (e.g. uk, blue card, eb-1a)..." />
+      </div>
+      <div class="chip-row" id="explore-filters">
+        <button class="chip" data-filter="all" aria-pressed="true" type="button">All</button>
+        <button class="chip" data-filter="permanent" aria-pressed="false" type="button">Permanent initial grant</button>
+        <button class="chip" data-filter="temporary" aria-pressed="false" type="button">Temporary</button>
+        <button class="chip" data-filter="bridge" aria-pressed="false" type="button">Bridge</button>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr><th>Destination</th><th>Pathway</th><th>Initial Grant</th><th>CLI Flag</th><th>Notes</th></tr>
+        </thead>
+        <tbody id="explore-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <span>Directional evidence signals only — not filing readiness, legal eligibility, or legal advice.</span>
+    <span><a href="https://pypi.org/project/borderless/" target="_blank" rel="noopener">PyPI</a> · <a href="https://github.com/deven367/borderless" target="_blank" rel="noopener">Source</a></span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const EXAMPLE_REPORT = {"schema_version":"1","disclaimer":"Directional evidence signals only — not filing readiness, legal eligibility, or approval predictions. Final merits, international recognition, petition requirements, and country-specific rules require separate legal review.","candidate":{"name":"Jane Doe","nationality":"Canadian","country_of_birth":"Canada"},"scope":["all"],"warnings":[],"us":{"eb1a":{"threshold_met":true,"met_count":3,"strong_count":1,"required":3,"total_criteria":10,"criteria":[{"id":"eb1a_1","name":"Prizes / Awards","strength":"not_met","evidence":[]},{"id":"eb1a_2","name":"Membership in Associations","strength":"not_met","evidence":[]},{"id":"eb1a_3","name":"Published Material About the Person","strength":"not_met","evidence":[]},{"id":"eb1a_4","name":"Judging the Work of Others","strength":"strong","evidence":["NeurIPS (2026) – reviewer","ACL (2025) – reviewer"]},{"id":"eb1a_5","name":"Original Contributions of Major Significance","strength":"moderate","evidence":["Interpretable Attention Benchmarks for Clinical Language Models @ NeurIPS 2025, 18 cites","Robustness of Retrieval-Augmented Generation Under Distribution Shift @ ACL 2024, 27 cites","OSS: example-eval-suite – Open-source benchmark suite used by multiple research groups"]},{"id":"eb1a_6","name":"Authorship of Scholarly Articles","strength":"moderate","evidence":["Interpretable Attention Benchmarks for Clinical Language Models @ NeurIPS 2025 (2025)","Robustness of Retrieval-Augmented Generation Under Distribution Shift @ ACL 2024 (2024)"]},{"id":"eb1a_7","name":"Artistic Exhibitions","strength":"not_met","evidence":[]},{"id":"eb1a_8","name":"Leading or Critical Role","strength":"not_met","evidence":[]},{"id":"eb1a_9","name":"High Salary / Remuneration","strength":"not_met","evidence":[]},{"id":"eb1a_10","name":"Commercial Success in Performing Arts","strength":"not_met","evidence":[]}]},"eb1b":{"prerequisites_met":false,"met_count":3,"required":2,"criteria":[{"id":"eb1b_prereq","name":"3+ Years Research/Teaching Experience","strength":"not_met","evidence":["Graduate Research Assistant: graduate experience conditions unestablished","Machine Learning Research Intern at Example AI Labs (2025-06-30–2025-08-01)","1 completed non-overlapping qualifying months as of 2026-12-04"]},{"id":"eb1b_1","name":"Major Prizes or Awards","strength":"not_met","evidence":[]},{"id":"eb1b_2","name":"Membership in Associations","strength":"not_met","evidence":[]},{"id":"eb1b_3","name":"Published Material About the Person","strength":"not_met","evidence":[]},{"id":"eb1b_4","name":"Judging the Work of Others","strength":"strong","evidence":["NeurIPS (2026) – reviewer","ACL (2025) – reviewer"]},{"id":"eb1b_5","name":"Original Research Contributions","strength":"strong","evidence":["Interpretable Attention Benchmarks for Clinical Language Models @ NeurIPS 2025","Robustness of Retrieval-Augmented Generation Under Distribution Shift @ ACL 2024","OSS: example-eval-suite"]},{"id":"eb1b_6","name":"Authorship of Scholarly Articles","strength":"moderate","evidence":["Interpretable Attention Benchmarks for Clinical Language Models @ NeurIPS 2025 (2025)","Robustness of Retrieval-Augmented Generation Under Distribution Shift @ ACL 2024 (2024)"]},{"id":"eb1b_job","name":"Qualifying U.S. Job Offer (required)","strength":"not_met","evidence":[]}]},"eb2_niw":{"signals_supported":false,"prongs_met":false,"eb2_base":{"id":"eb2_base","name":"EB-2 Base Qualification","strength":"strong","evidence":["Master of Science in Computer Science – Example Institute of Technology"]},"criteria":[{"id":"niw_1","name":"Substantial Merit & National Importance","strength":"strong","evidence":["Proposed endeavor: Developing interpretable evaluation benchmarks and safety verification tools for large language models deployed in clinical and scientific research workflows.\n","Field: Natural Language Processing, Machine Learning, Artificial Intelligence"]},{"id":"niw_2","name":"Well-Positioned to Advance Endeavor","strength":"moderate","evidence":["Doctor of Philosophy in Computer Science – Example University (completion unestablished; year 2027)","Master of Science in Computer Science – Example Institute of Technology (completed; year 2022)","2 publications","Reviewer for 2 venues","1 open-source contributions"]},{"id":"niw_3","name":"Benefit to Waive Job Offer","strength":"weak","evidence":[]}]},"o1a":{"threshold_met":true,"id":"o1a","name":"O-1A Initial Evidence Threshold","strength":"moderate","evidence":["Applicable O-1A criteria with moderate+ signals: 3/8 (threshold: 3)","Sustained acclaim and very-top-of-field totality assessment remain unassessed; a qualifying petition is required."]},"visa_availability":{"as_of":"2026-10-01","summary":"US visa availability snapshot: 2026-10-01.\nSnapshot is stale: consult the latest monthly bulletin before relying on it.\nChargeability normally follows country of birth, not nationality; exceptions require assessment.\nChargeability/availability unassessed: consult the bulletin for the applicable birth country and priority date.\nPetition evidence, adjustment filing, and final visa issuance are separate decisions. Cutoff dates do not predict a new applicant's wait.\nSources: https://adoptions.state.gov/content/dam/visas/Bulletins/visabulletin_October2026.pdf ; https://www.uscis.gov/visabulletininfo"}},"international":[{"code":"au","country":"Australia","pathway":"National Innovation (subclass 858)","initial_grant":"permanent","strength":"strong","evidence":["2 peer-reviewed publications","45 citations","Reviewer for 2 venues","US extraordinary-ability criteria at moderate+: 3/10","Field: Natural Language Processing, Machine Learning, Artificial Intelligence"],"notes":"Invitation following an EOI and eligible Form 1000 nomination required; fit is not application eligibility. Source: https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/national-innovation-visa-858"},{"code":"nz","country":"New Zealand","pathway":"Skilled Migrant / Green List","initial_grant":"permanent","strength":"not_met","evidence":["2 peer-reviewed publications","45 citations","Reviewer for 2 venues","US extraordinary-ability criteria at moderate+: 3/10","Field: Natural Language Processing, Machine Learning, Artificial Intelligence"],"notes":"Points-based SMC or job on Green List; smaller market than AU/CA."},{"code":"uk","country":"United Kingdom","pathway":"Global Talent Visa","initial_grant":"temporary","strength":"strong","evidence":["2 peer-reviewed publications","45 citations","Reviewer for 2 venues","US extraordinary-ability criteria at moderate+: 3/10","Field: Natural Language Processing, Machine Learning, Artificial Intelligence"],"notes":"Endorsement from approved body (e.g., UKRI, Royal Society, Tech Nation successor). Initial grant is not permanent residence; later settlement has separate requirements."},{"code":"ca","country":"Canada","pathway":"Express Entry","initial_grant":"permanent","strength":"weak","evidence":["2 peer-reviewed publications","45 citations","Reviewer for 2 venues","US extraordinary-ability criteria at moderate+: 3/10","Field: Natural Language Processing, Machine Learning, Artificial Intelligence"],"notes":"Qualifying work experience, language scores and competitive CRS required."},{"code":"ca","country":"Canada","pathway":"Global Talent Stream","initial_grant":"temporary","strength":"weak","evidence":["2 peer-reviewed publications","45 citations","Reviewer for 2 venues","US extraordinary-ability criteria at moderate+: 3/10","Field: Natural Language Processing, Machine Learning, Artificial Intelligence"],"notes":"Qualifying employer and work-permit application required. Initial grant is not permanent residence; later settlement has separate requirements."},{"code":"de","country":"Germany","pathway":"EU Blue Card","initial_grant":"temporary","strength":"weak","evidence":["2 peer-reviewed publications","45 citations","Reviewer for 2 venues","US extraordinary-ability criteria at moderate+: 3/10","Field: Natural Language Processing, Machine Learning, Artificial Intelligence"],"notes":"Recognized qualifications, qualifying job offer and salary threshold required. Initial grant is not permanent residence; later settlement has separate requirements."},{"code":"de","country":"Germany","pathway":"Opportunity Card (Chancenkarte)","initial_grant":"bridge","strength":"weak","evidence":["2 peer-reviewed publications","45 citations","Reviewer for 2 venues","US extraordinary-ability criteria at moderate+: 3/10","Field: Natural Language Processing, Machine Learning, Artificial Intelligence"],"notes":"Qualification or points route, funding and other job-search requirements apply. Initial grant is not permanent residence; later settlement has separate requirements."},{"code":"nl","country":"Netherlands","pathway":"Highly Skilled Migrant","initial_grant":"temporary","strength":"weak","evidence":["2 peer-reviewed publications","45 citations","Reviewer for 2 venues","US extraordinary-ability criteria at moderate+: 3/10","Field: Natural Language Processing, Machine Learning, Artificial Intelligence"],"notes":"Recognized sponsor and salary threshold required. Initial grant is not permanent residence; later settlement has separate requirements."},{"code":"nl","country":"Netherlands","pathway":"Orientation Year","initial_grant":"bridge","strength":"not_met","evidence":["2 peer-reviewed publications","45 citations","Reviewer for 2 venues","US extraordinary-ability criteria at moderate+: 3/10","Field: Natural Language Processing, Machine Learning, Artificial Intelligence"],"notes":"Qualifying graduation/research within three years required; foreign-degree institution, ranking, language and diploma-evaluation conditions must be verified. Source: https://ind.nl/en/residence-permits/work/residence-permit-for-orientation-year Initial grant is not permanent residence; later settlement has separate requirements."},{"code":"fr","country":"France","pathway":"Passeport Talent (Chercheur) / EU Blue Card","initial_grant":"temporary","strength":"strong","evidence":["2 peer-reviewed publications","45 citations","Reviewer for 2 venues","US extraordinary-ability criteria at moderate+: 3/10","Field: Natural Language Processing, Machine Learning, Artificial Intelligence"],"notes":"4-year renewable permit for researchers; job contract or hosting agreement required. Initial grant is not permanent residence; later settlement has separate requirements."},{"code":"it","country":"Italy","pathway":"EU Blue Card / Permesso di Soggiorno per Lavoro","initial_grant":"temporary","strength":"not_met","evidence":["2 peer-reviewed publications","45 citations","Reviewer for 2 venues","US extraordinary-ability criteria at moderate+: 3/10","Field: Natural Language Processing, Machine Learning, Artificial Intelligence"],"notes":"Employer-sponsored; EU Blue Card for salary threshold + degree recognition. Initial grant is not permanent residence; later settlement has separate requirements."},{"code":"gr","country":"Greece","pathway":"EU Blue Card / Researcher Residence Permit","initial_grant":"temporary","strength":"not_met","evidence":["2 peer-reviewed publications","45 citations","Reviewer for 2 venues","US extraordinary-ability criteria at moderate+: 3/10","Field: Natural Language Processing, Machine Learning, Artificial Intelligence"],"notes":"Employer or research institution sponsorship; EU Blue Card for qualified roles. Initial grant is not permanent residence; later settlement has separate requirements."},{"code":"ae","country":"United Arab Emirates","pathway":"Golden Visa (Scientists/Talents) / Employment Visa","initial_grant":"temporary","strength":"moderate","evidence":["2 peer-reviewed publications","45 citations","Reviewer for 2 venues","US extraordinary-ability criteria at moderate+: 3/10","Field: Natural Language Processing, Machine Learning, Artificial Intelligence"],"notes":"10-year Golden Visa for scientists/researchers; standard route is employer-sponsored work visa. Initial grant is not permanent residence; later settlement has separate requirements."},{"code":"sg","country":"Singapore","pathway":"Employment Pass / Tech.Pass","initial_grant":"temporary","strength":"not_met","evidence":["2 peer-reviewed publications","45 citations","Reviewer for 2 venues","US extraordinary-ability criteria at moderate+: 3/10","Field: Natural Language Processing, Machine Learning, Artificial Intelligence"],"notes":"Employer-sponsored EP is standard; Tech.Pass for senior tech leaders. Initial grant is not permanent residence; later settlement has separate requirements."},{"code":"kr","country":"South Korea","pathway":"E-7 Professional / F-2 Points Residence","initial_grant":"temporary","strength":"not_met","evidence":["2 peer-reviewed publications","45 citations","Reviewer for 2 venues","US extraordinary-ability criteria at moderate+: 3/10","Field: Natural Language Processing, Machine Learning, Artificial Intelligence"],"notes":"E-7 requires sponsoring employer; F-2 points for long-term residence. Initial grant is not permanent residence; later settlement has separate requirements."},{"code":"ch","country":"Switzerland","pathway":"B Permit (Specialists) / L Permit","initial_grant":"temporary","strength":"not_met","evidence":["2 peer-reviewed publications","45 citations","Reviewer for 2 venues","US extraordinary-ability criteria at moderate+: 3/10","Field: Natural Language Processing, Machine Learning, Artificial Intelligence"],"notes":"Employer must prove no Swiss/EU candidate available; quotas apply for non-EU nationals. Initial grant is not permanent residence; later settlement has separate requirements."},{"code":"jp","country":"Japan","pathway":"Highly Skilled Professional (HSP) / Engineer Visa","initial_grant":"temporary","strength":"not_met","evidence":["2 peer-reviewed publications","45 citations","Reviewer for 2 venues","US extraordinary-ability criteria at moderate+: 3/10","Field: Natural Language Processing, Machine Learning, Artificial Intelligence"],"notes":"HSP uses points system (education, salary, research); 70+ points for preferential treatment. Initial grant is not permanent residence; later settlement has separate requirements."},{"code":"mx","country":"Mexico","pathway":"Temporary Resident Visa (Professional) / INM Work Permit","initial_grant":"temporary","strength":"not_met","evidence":["2 peer-reviewed publications","45 citations","Reviewer for 2 venues","US extraordinary-ability criteria at moderate+: 3/10","Field: Natural Language Processing, Machine Learning, Artificial Intelligence"],"notes":"Employer sponsorship required; path to permanent residency after 4 years of temporary status. Initial grant is not permanent residence; later settlement has separate requirements."}]};
+  const PATHWAYS_CATALOG = {"schema_version":"1","us":[{"code":"us","country":"United States","id":"eb1a","pathway":"EB-1A Extraordinary Ability","initial_grant":"permanent","self_petition":true,"summary":">= 3 of 10 criteria (final merits unassessed)."},{"code":"us","country":"United States","id":"eb1b","pathway":"EB-1B Outstanding Professor / Researcher","initial_grant":"permanent","self_petition":false,"summary":">= 2 of 6 criteria + 3 yrs qualifying experience + qualifying U.S. offer."},{"code":"us","country":"United States","id":"eb2_niw","pathway":"EB2-NIW National Interest Waiver","initial_grant":"permanent","self_petition":true,"summary":"Completed EB-2 advanced degree + Dhanasar 3-prong signals."},{"code":"us","country":"United States","id":"o1a","pathway":"O-1A Extraordinary Ability (Bridge)","initial_grant":"temporary","self_petition":false,"summary":">= 3 of 8 applicable criteria (sustained acclaim / totality unassessed)."}],"international":[{"code":"au","country":"Australia","pathway":"National Innovation (subclass 858)","initial_grant":"permanent","notes":"Invitation following an EOI and eligible Form 1000 nomination required; fit is not application eligibility. Source: https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/national-innovation-visa-858"},{"code":"nz","country":"New Zealand","pathway":"Skilled Migrant / Green List","initial_grant":"permanent","notes":"Points-based SMC or job on Green List; smaller market than AU/CA."},{"code":"uk","country":"United Kingdom","pathway":"Global Talent Visa","initial_grant":"temporary","notes":"Endorsement from approved body (e.g., UKRI, Royal Society, Tech Nation successor)."},{"code":"ca","country":"Canada","pathway":"Express Entry","initial_grant":"permanent","notes":"Qualifying work experience, language scores and competitive CRS required."},{"code":"ca","country":"Canada","pathway":"Global Talent Stream","initial_grant":"temporary","notes":"Qualifying employer and work-permit application required."},{"code":"de","country":"Germany","pathway":"EU Blue Card","initial_grant":"temporary","notes":"Recognized qualifications, qualifying job offer and salary threshold required."},{"code":"de","country":"Germany","pathway":"Opportunity Card (Chancenkarte)","initial_grant":"bridge","notes":"Qualification or points route, funding and other job-search requirements apply."},{"code":"nl","country":"Netherlands","pathway":"Highly Skilled Migrant","initial_grant":"temporary","notes":"Recognized sponsor and salary threshold required."},{"code":"nl","country":"Netherlands","pathway":"Orientation Year","initial_grant":"bridge","notes":"Qualifying graduation/research within three years required; foreign-degree institution, ranking, language and diploma-evaluation conditions must be verified. Source: https://ind.nl/en/residence-permits/work/residence-permit-for-orientation-year"},{"code":"fr","country":"France","pathway":"Passeport Talent (Chercheur) / EU Blue Card","initial_grant":"temporary","notes":"4-year renewable permit for researchers; job contract or hosting agreement required."},{"code":"it","country":"Italy","pathway":"EU Blue Card / Permesso di Soggiorno per Lavoro","initial_grant":"temporary","notes":"Employer-sponsored; EU Blue Card for salary threshold + degree recognition."},{"code":"gr","country":"Greece","pathway":"EU Blue Card / Researcher Residence Permit","initial_grant":"temporary","notes":"Employer or research institution sponsorship; EU Blue Card for qualified roles."},{"code":"ae","country":"United Arab Emirates","pathway":"Golden Visa (Scientists/Talents) / Employment Visa","initial_grant":"temporary","notes":"10-year Golden Visa for scientists/researchers; standard route is employer-sponsored work visa."},{"code":"sg","country":"Singapore","pathway":"Employment Pass / Tech.Pass","initial_grant":"temporary","notes":"Employer-sponsored EP is standard; Tech.Pass for senior tech leaders."},{"code":"kr","country":"South Korea","pathway":"E-7 Professional / F-2 Points Residence","initial_grant":"temporary","notes":"E-7 requires sponsoring employer; F-2 points for long-term residence."},{"code":"ch","country":"Switzerland","pathway":"B Permit (Specialists) / L Permit","initial_grant":"temporary","notes":"Employer must prove no Swiss/EU candidate available; quotas apply for non-EU nationals."},{"code":"jp","country":"Japan","pathway":"Highly Skilled Professional (HSP) / Engineer Visa","initial_grant":"temporary","notes":"HSP uses points system (education, salary, research); 70+ points for preferential treatment."},{"code":"mx","country":"Mexico","pathway":"Temporary Resident Visa (Professional) / INM Work Permit","initial_grant":"temporary","notes":"Employer sponsorship required; path to permanent residency after 4 years of temporary status."}],"country_codes":{"us":"United States","au":"Australia","nz":"New Zealand","uk":"United Kingdom","ca":"Canada","de":"Germany","nl":"Netherlands","fr":"France","it":"Italy","gr":"Greece","ae":"United Arab Emirates","sg":"Singapore","kr":"South Korea","ch":"Switzerland","jp":"Japan","mx":"Mexico"},"aliases":{"usa":"us","america":"us","united states":"us","britain":"uk","england":"uk","uae":"ae","dubai":"ae","emirates":"ae","korea":"kr","south korea":"kr","holland":"nl","netherlands":"nl","switzerland":"ch","japan":"jp","greece":"gr","italy":"it","france":"fr","germany":"de","australia":"au","canada":"ca","singapore":"sg","mexico":"mx"}};
+
+  // Theme toggle
+  const themeBtn = document.getElementById('theme-btn');
+  themeBtn.addEventListener('click', () => {
+    const cur = document.documentElement.dataset.theme;
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const next = cur ? (cur === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark');
+    document.documentElement.dataset.theme = next;
+  });
+
+  // Tabs
+  const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      tabs.forEach((t) => {
+        const active = t === tab;
+        t.setAttribute('aria-selected', String(active));
+        t.tabIndex = active ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !active;
+      });
+    });
+  });
+
+  // Tab 1: Prompt builder
+  let selectedAgent = 'claude';
+  let selectedScope = 'all';
+  const promptEl = document.getElementById('prompt-code');
+  const promptLabel = document.getElementById('prompt-label');
+  const customRow = document.getElementById('custom-row');
+  const customInput = document.getElementById('custom-codes');
+
+  function countryFlags() {
+    if (selectedScope === 'us') return ' --country us';
+    if (selectedScope === 'eu') return ' --country uk --country de --country fr --country nl';
+    if (selectedScope === 'custom') {
+      const codes = customInput.value.split(/[\s,]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
+      return codes.map(c => ' --country ' + c).join('');
+    }
+    return '';
+  }
+
+  function renderPrompt() {
+    customRow.hidden = selectedScope !== 'custom';
+    const flags = countryFlags();
+    if (selectedAgent === 'cli') {
+      promptLabel.textContent = 'Run directly in your terminal (requires uv or Python 3.11+)';
+      promptEl.textContent =
+`# 1. Inspect the profile schema or generate a starter template
+uvx borderless schema --format yaml > profile.yaml
+
+# 2. Validate your filled profile.yaml (checks types, dates, metric consistency)
+uvx borderless validate -p profile.yaml --json
+
+# 3. Evaluate pathways and export structured JSON
+uvx borderless -p profile.yaml${flags} --json > report.json`;
+      return;
+    }
+    promptLabel.textContent = selectedAgent === 'claude'
+      ? 'Paste into Claude Code / T3 Code in the folder containing your CV or notes'
+      : 'Paste into Codex / Cursor in the folder containing your CV or notes';
+    promptEl.textContent =
+`Use \`uvx borderless\` to evaluate my visa pathways locally from the CV / notes in this folder:
+
+1. Run \`uvx borderless schema\` to inspect exact profile.yaml fields and validation rules.
+2. Ask me only for missing high-impact facts (country of birth, exact degree completion status, peer-reviewed flag on papers, citation metrics, judging venues, offers).
+3. Write \`profile.yaml\` locally (never commit personal data) and run \`uvx borderless validate -p profile.yaml --json\` until valid.
+4. Run \`uvx borderless -p profile.yaml${flags} --json\` and summarize:
+   - Strongest pathways today with concrete evidence signals
+   - Exact gaps keeping borderline criteria from turning Strong
+   - Highest-leverage next steps over the next 6-12 months (noting this is directional evidence analysis, not legal advice)`;
+  }
+
+  document.getElementById('agent-chips').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-agent]');
+    if (!btn) return;
+    selectedAgent = btn.dataset.agent;
+    document.querySelectorAll('#agent-chips button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    renderPrompt();
+  });
+  document.getElementById('scope-chips').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-scope]');
+    if (!btn) return;
+    selectedScope = btn.dataset.scope;
+    document.querySelectorAll('#scope-chips button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    renderPrompt();
+  });
+  customInput.addEventListener('input', renderPrompt);
+
+  const copyBtn = document.getElementById('copy-btn');
+  copyBtn.addEventListener('click', () => {
+    if (navigator.clipboard) navigator.clipboard.writeText(promptEl.textContent);
+    copyBtn.textContent = 'Copied';
+    setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1200);
+  });
+  renderPrompt();
+
+  // Safe DOM helpers (no innerHTML with untrusted data)
+  function el(tag, attrs = {}, children = []) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === 'class') node.className = v;
+      else if (k === 'text') node.textContent = v;
+      else node.setAttribute(k, v);
+    }
+    for (const child of children) {
+      if (typeof child === 'string') node.appendChild(document.createTextNode(child));
+      else if (child) node.appendChild(child);
+    }
+    return node;
+  }
+
+  const STRENGTH_LABEL = {
+    strong: 'Strong',
+    moderate: 'Moderate',
+    weak: 'Weak',
+    not_met: 'Not Met',
+  };
+
+  function strengthPill(strength, customText) {
+    const key = Object.prototype.hasOwnProperty.call(STRENGTH_LABEL, strength) ? strength : 'weak';
+    return el('span', { class: 'pill s-' + key, text: customText || STRENGTH_LABEL[key] });
+  }
+
+  function criteriaTable(criteria) {
+    const tbody = el('tbody');
+    for (const c of criteria || []) {
+      const evCell = el('td');
+      if (Array.isArray(c.evidence) && c.evidence.length) {
+        const ul = el('ul', { class: 'ev-list' });
+        for (const line of c.evidence) ul.appendChild(el('li', { text: String(line).trim() }));
+        evCell.appendChild(ul);
+      } else {
+        evCell.textContent = '—';
+      }
+      tbody.appendChild(el('tr', {}, [
+        el('td', { text: String(c.name || c.id || '') }),
+        el('td', {}, [strengthPill(String(c.strength || 'not_met'))]),
+        evCell,
+      ]));
+    }
+    return el('table', { class: 'crit-table' }, [
+      el('thead', {}, [el('tr', {}, [
+        el('th', { text: 'Criterion' }),
+        el('th', { text: 'Strength' }),
+        el('th', { text: 'Evidence' }),
+      ])]),
+      tbody,
+    ]);
+  }
+
+  // Tab 2: Local Report Viewer
+  const viewerError = document.getElementById('viewer-error');
+  const reportRoot = document.getElementById('report-root');
+
+  function showError(msg) {
+    viewerError.textContent = msg;
+    viewerError.hidden = false;
+  }
+
+  function clearError() {
+    viewerError.hidden = true;
+    viewerError.textContent = '';
+  }
+
+  function renderReport(data) {
+    clearError();
+    if (!data || typeof data !== 'object' || (!data.us && !Array.isArray(data.international))) {
+      showError('Invalid borderless report JSON. Generate one with: uvx borderless -p profile.yaml --json > report.json');
+      return;
+    }
+    reportRoot.replaceChildren();
+
+    const cand = data.candidate || {};
+    const metaParts = [];
+    if (cand.nationality) metaParts.push('Nationality: ' + cand.nationality);
+    if (cand.country_of_birth) metaParts.push('Birth country: ' + cand.country_of_birth);
+    reportRoot.appendChild(el('div', { class: 'candidate-bar' }, [
+      el('div', { class: 'candidate-name', text: String(cand.name || 'Candidate Report') }),
+      el('div', { class: 'candidate-meta', text: metaParts.join(' · ') }),
+    ]));
+
+    if (Array.isArray(data.warnings) && data.warnings.length) {
+      const warnBox = el('div', { class: 'warn-banner' }, [
+        el('strong', { text: 'Profile warnings: ' }),
+        document.createTextNode(data.warnings.join(' | ')),
+      ]);
+      reportRoot.appendChild(warnBox);
+    }
+
+    if (data.us) {
+      reportRoot.appendChild(el('div', { class: 'label', text: 'US Employment-Based Signals' }));
+      const grid = el('div', { class: 'grid-2' });
+
+      const eb1a = data.us.eb1a;
+      if (eb1a) {
+        const det = el('details', {}, [
+          el('summary', { text: 'View all ' + (eb1a.criteria || []).length + ' EB-1A criteria' }),
+          criteriaTable(eb1a.criteria),
+        ]);
+        grid.appendChild(el('div', { class: 'visa-card' }, [
+          el('div', { class: 'visa-head' }, [
+            el('span', { class: 'visa-title', text: 'EB-1A' }),
+            strengthPill(eb1a.threshold_met ? 'strong' : 'weak', eb1a.met_count + '/' + eb1a.required + ' Threshold'),
+          ]),
+          el('div', { class: 'visa-sub', text: 'Self-petition green card · ' + eb1a.strong_count + ' Strong · Final merits unassessed' }),
+          det,
+        ]));
+      }
+
+      const eb1b = data.us.eb1b;
+      if (eb1b) {
+        const det = el('details', {}, [
+          el('summary', { text: 'View EB-1B prerequisites & criteria' }),
+          criteriaTable(eb1b.criteria),
+        ]);
+        grid.appendChild(el('div', { class: 'visa-card' }, [
+          el('div', { class: 'visa-head' }, [
+            el('span', { class: 'visa-title', text: 'EB-1B' }),
+            strengthPill(eb1b.prerequisites_met ? 'strong' : 'weak', eb1b.prerequisites_met ? 'Prereqs Supported' : 'Gaps Remain'),
+          ]),
+          el('div', { class: 'visa-sub', text: 'Employer-sponsored · ' + eb1b.met_count + '/' + eb1b.required + ' criteria met' }),
+          det,
+        ]));
+      }
+
+      const niw = data.us.eb2_niw;
+      if (niw) {
+        const rows = [];
+        if (niw.eb2_base) rows.push(niw.eb2_base);
+        rows.push(...(niw.criteria || []));
+        const det = el('details', {}, [
+          el('summary', { text: 'View EB-2 base & Dhanasar prongs' }),
+          criteriaTable(rows),
+        ]);
+        grid.appendChild(el('div', { class: 'visa-card' }, [
+          el('div', { class: 'visa-head' }, [
+            el('span', { class: 'visa-title', text: 'EB2-NIW' }),
+            strengthPill(niw.signals_supported ? 'strong' : 'weak', niw.signals_supported ? 'Signals Supported' : 'Assess Prongs'),
+          ]),
+          el('div', { class: 'visa-sub', text: 'Self-petition green card · Advanced degree + Dhanasar 3-prong test' }),
+          det,
+        ]));
+      }
+
+      const o1a = data.us.o1a;
+      if (o1a) {
+        const det = el('details', {}, [
+          el('summary', { text: 'View O-1A signal details' }),
+          criteriaTable([o1a]),
+        ]);
+        grid.appendChild(el('div', { class: 'visa-card' }, [
+          el('div', { class: 'visa-head' }, [
+            el('span', { class: 'visa-title', text: 'O-1A' }),
+            strengthPill(o1a.strength || 'weak', o1a.threshold_met ? 'Threshold Signals' : 'Build Evidence'),
+          ]),
+          el('div', { class: 'visa-sub', text: 'Employer-sponsored nonimmigrant bridge · Totality unassessed' }),
+          det,
+        ]));
+      }
+
+      reportRoot.appendChild(grid);
+
+      if (data.us.visa_availability && data.us.visa_availability.summary) {
+        reportRoot.appendChild(el('div', { class: 'label', text: 'US Visa Availability Snapshot' }));
+        reportRoot.appendChild(el('div', { class: 'avail-box', text: String(data.us.visa_availability.summary) }));
+      }
+    }
+
+    if (Array.isArray(data.international) && data.international.length) {
+      reportRoot.appendChild(el('div', { class: 'label', text: 'International Pathways (' + data.international.length + ')' }));
+      const tbody = el('tbody');
+      for (const p of data.international) {
+        const detail = el('details', {}, [
+          el('summary', { text: 'Evidence & notes' }),
+          el('ul', { class: 'ev-list' }, [
+            ...(p.evidence || []).map(item => el('li', { text: String(item) })),
+            p.notes ? el('li', { text: 'Note: ' + String(p.notes) }) : null,
+          ]),
+        ]);
+        tbody.appendChild(el('tr', {}, [
+          el('td', { text: String(p.country || p.code || '') }),
+          el('td', {}, [el('div', { text: String(p.pathway || '') }), detail]),
+          el('td', { text: String(p.initial_grant || '') }),
+          el('td', {}, [strengthPill(String(p.strength || 'not_met'))]),
+        ]));
+      }
+      reportRoot.appendChild(el('table', { class: 'data-table' }, [
+        el('thead', {}, [el('tr', {}, [
+          el('th', { text: 'Country' }),
+          el('th', { text: 'Pathway' }),
+          el('th', { text: 'Grant' }),
+          el('th', { text: 'Fit' }),
+        ])]),
+        tbody,
+      ]));
+    }
+  }
+
+  function handleJsonText(raw) {
+    try {
+      renderReport(JSON.parse(raw));
+    } catch (err) {
+      showError('Could not parse JSON: ' + err.message);
+    }
+  }
+
+  const fileInput = document.getElementById('file-input');
+  document.getElementById('pick-file-btn').addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+    file.text().then(handleJsonText);
+  });
+
+  const dropzone = document.getElementById('dropzone');
+  dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('over'); });
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('over'));
+  dropzone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropzone.classList.remove('over');
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (file) file.text().then(handleJsonText);
+  });
+
+  const pastePanel = document.getElementById('paste-panel');
+  const pasteInput = document.getElementById('paste-input');
+  document.getElementById('toggle-paste-btn').addEventListener('click', () => {
+    pastePanel.hidden = !pastePanel.hidden;
+  });
+  document.getElementById('cancel-paste-btn').addEventListener('click', () => { pastePanel.hidden = true; });
+  document.getElementById('render-paste-btn').addEventListener('click', () => {
+    handleJsonText(pasteInput.value);
+    pastePanel.hidden = true;
+  });
+  document.getElementById('load-example-btn').addEventListener('click', () => renderReport(EXAMPLE_REPORT));
+
+  // Preload example report so tab 2 is immediately informative
+  renderReport(EXAMPLE_REPORT);
+
+  // Tab 3: Pathway explorer
+  const allPathways = [
+    ...(PATHWAYS_CATALOG.us || []).map(p => ({
+      code: p.code, country: p.country, pathway: p.pathway,
+      grant: p.initial_grant, notes: p.summary,
+    })),
+    ...(PATHWAYS_CATALOG.international || []).map(p => ({
+      code: p.code, country: p.country, pathway: p.pathway,
+      grant: p.initial_grant, notes: p.notes,
+    })),
+  ];
+  let grantFilter = 'all';
+  const exploreSearch = document.getElementById('explore-search');
+  const exploreBody = document.getElementById('explore-body');
+
+  function renderExplorer() {
+    const q = exploreSearch.value.trim().toLowerCase();
+    exploreBody.replaceChildren();
+    for (const p of allPathways) {
+      if (grantFilter !== 'all' && p.grant !== grantFilter) continue;
+      const hay = (p.country + ' ' + p.code + ' ' + p.pathway + ' ' + p.notes).toLowerCase();
+      if (q && !hay.includes(q)) continue;
+      exploreBody.appendChild(el('tr', {}, [
+        el('td', { text: p.country }),
+        el('td', { text: p.pathway }),
+        el('td', { text: p.grant }),
+        el('td', {}, [el('code', { text: '--country ' + p.code })]),
+        el('td', { text: p.notes }),
+      ]));
+    }
+  }
+
+  document.getElementById('explore-filters').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-filter]');
+    if (!btn) return;
+    grantFilter = btn.dataset.filter;
+    document.querySelectorAll('#explore-filters button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    renderExplorer();
+  });
+  exploreSearch.addEventListener('input', renderExplorer);
+  renderExplorer();
+})();
+</script>
+</body>
+</html>

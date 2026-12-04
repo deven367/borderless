@@ -11,7 +11,7 @@ from calendar import monthrange
 from dataclasses import dataclass, field
 from datetime import date
 from math import isfinite
-from typing import Any
+from typing import Any, Sequence
 
 from .criteria import CriterionResult, Strength
 from .intl_visas import IntlPathway, evaluate_international
@@ -578,17 +578,23 @@ class EvaluationReport:
         )
 
 
-def evaluate(profile: dict, country: str | None = None) -> EvaluationReport:
+def evaluate(profile: dict, country: str | Sequence[str] | None = None) -> EvaluationReport:
     validate_profile(profile)
     eb1a = evaluate_eb1a(profile)
     met = sum(1 for r in eb1a if r.strength in (Strength.MODERATE, Strength.STRONG))
     strong = sum(1 for r in eb1a if r.strength == Strength.STRONG)
-    if country == "us":
-        intl_results: list[IntlPathway] = []
-    elif country is None:
+    if country is None:
         intl_results = evaluate_international(profile, us_met=met, us_strong=strong)
+    elif isinstance(country, str):
+        intl_results = [] if country == "us" else evaluate_international(
+            profile, us_met=met, us_strong=strong, country=country,
+        )
     else:
-        intl_results = evaluate_international(profile, us_met=met, us_strong=strong, country=country)
+        intl_codes = list(dict.fromkeys(c for c in country if c != "us"))
+        intl_results = (
+            evaluate_international(profile, us_met=met, us_strong=strong, country=intl_codes)
+            if intl_codes else []
+        )
     return EvaluationReport(
         name=profile.get("name", "Unknown"),
         nationality=profile.get("nationality", "Unknown"),
