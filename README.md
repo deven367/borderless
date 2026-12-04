@@ -41,10 +41,10 @@ From the folder where you start your agent, run the matching command to download
 
 ```bash
 # Codex
-curl -fsSL --create-dirs -o .agents/skills/borderless/SKILL.md https://raw.githubusercontent.com/deven367/borderless/v0.2.0/SKILL.md
+curl -fsSL --create-dirs -o .agents/skills/borderless/SKILL.md https://raw.githubusercontent.com/deven367/borderless/v0.3.0/SKILL.md
 
 # Claude Code
-curl -fsSL --create-dirs -o .claude/skills/borderless/SKILL.md https://raw.githubusercontent.com/deven367/borderless/v0.2.0/SKILL.md
+curl -fsSL --create-dirs -o .claude/skills/borderless/SKILL.md https://raw.githubusercontent.com/deven367/borderless/v0.3.0/SKILL.md
 ```
 
 Open your agent in that folder and ask it to evaluate your visa options from your CV. The skill runs Borderless through `uvx`.
