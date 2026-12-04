@@ -59,19 +59,23 @@ US_PATHWAYS: tuple[dict[str, Any], ...] = (
     },
 )
 
-_NON_EMPTY_STR = {"type": "string", "minLength": 1}
+_NON_EMPTY_STR = {"type": "string", "minLength": 1, "pattern": r"\S"}
 _YEAR_INT = {"type": "integer", "minimum": 1, "maximum": 9999}
 _NON_NEG_INT = {"type": "integer", "minimum": 0}
 _STR_LIST = {"type": "array", "items": _NON_EMPTY_STR}
-_DATE_STR = {
-    "type": "string",
-    "pattern": r"^\d{4}(-\d{2}(-\d{2})?)?$",
-    "description": "YYYY, YYYY-MM, or YYYY-MM-DD.",
+_DATE_VALUE = {
+    "oneOf": [
+        _YEAR_INT,
+        {"type": "string", "pattern": r"^\d{4}(-\d{2}(-\d{2})?)?$"},
+    ],
+    "description": "YYYY (int or string), YYYY-MM, or YYYY-MM-DD.",
 }
-_END_DATE_STR = {
-    "type": "string",
-    "pattern": r"^(present|\d{4}(-\d{2}(-\d{2})?)?)$",
-    "description": "YYYY, YYYY-MM, YYYY-MM-DD, or 'present'.",
+_END_DATE_VALUE = {
+    "oneOf": [
+        _YEAR_INT,
+        {"type": "string", "pattern": r"^(present|\d{4}(-\d{2}(-\d{2})?)?)$"},
+    ],
+    "description": "YYYY (int or string), YYYY-MM, YYYY-MM-DD, or 'present'.",
 }
 
 
@@ -232,8 +236,8 @@ def profile_json_schema() -> dict[str, Any]:
                     "properties": {
                         "title": _NON_EMPTY_STR,
                         "organization": _NON_EMPTY_STR,
-                        "start": _DATE_STR,
-                        "end": _END_DATE_STR,
+                        "start": _DATE_VALUE,
+                        "end": _END_DATE_VALUE,
                         "description": _NON_EMPTY_STR,
                         "critical_role": {"type": "boolean"},
                         "distinguished": {"type": "boolean"},

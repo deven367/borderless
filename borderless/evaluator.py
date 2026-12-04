@@ -590,11 +590,15 @@ def evaluate(profile: dict, country: str | Sequence[str] | None = None) -> Evalu
             profile, us_met=met, us_strong=strong, country=country,
         )
     else:
-        intl_codes = list(dict.fromkeys(c for c in country if c != "us"))
-        intl_results = (
-            evaluate_international(profile, us_met=met, us_strong=strong, country=intl_codes)
-            if intl_codes else []
-        )
+        selected = list(dict.fromkeys(country))
+        if not selected:
+            intl_results = evaluate_international(profile, us_met=met, us_strong=strong)
+        else:
+            intl_codes = [c for c in selected if c != "us"]
+            intl_results = (
+                evaluate_international(profile, us_met=met, us_strong=strong, country=intl_codes)
+                if intl_codes else []
+            )
     return EvaluationReport(
         name=profile.get("name", "Unknown"),
         nationality=profile.get("nationality", "Unknown"),

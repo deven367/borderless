@@ -38,7 +38,7 @@ uv run borderless --review --country fr       # country-focused LLM review
 
 ### Agent-First CLI & Static On-Ramp
 
-`borderless` is designed to be driven directly by coding agents (Claude Code, Codex, Cursor, T3 Code) on your local CV and notes—zero PII ever leaves your machine:
+`borderless` is designed to be driven directly by coding agents (Claude Code, Codex, Cursor, T3 Code) on your local CV and notes. The CLI runs locally with no `borderless` backend; any cloud agent or `--review` provider you choose will receive the profile data you share with it:
 
 ```bash
 # Inspect exact profile.yaml JSON Schema (or annotated YAML template)
@@ -56,7 +56,7 @@ uvx borderless -p profile.yaml --country uk --country de --country fr --json
 uvx borderless pathways --json
 ```
 
-See [SKILL.md](SKILL.md) for the drop-in agent workflow, or open the static zero-backend on-ramp & local `report.json` viewer in [`docs/index.html`](docs/index.html) (deployable directly via GitHub Pages).
+See [SKILL.md](https://github.com/deven367/borderless/blob/main/SKILL.md) for the drop-in agent workflow, or open the static zero-backend on-ramp & in-browser `report.json` viewer at [deven367.github.io/borderless](https://deven367.github.io/borderless/) (`docs/index.html`).
 
 ### Markdown Reports
 

@@ -449,7 +449,7 @@
       <span class="mono-pill">uvx borderless</span>
     </div>
     <div class="header-right">
-      <span class="privacy-pill"><span class="dot"></span>100% local · zero PII leaves your device</span>
+      <span class="privacy-pill"><span class="dot"></span>No backend · report viewer runs in-browser</span>
       <a class="icon-btn" href="https://github.com/deven367/borderless" target="_blank" rel="noopener">GitHub</a>
       <a class="icon-btn" href="https://github.com/deven367/borderless/blob/main/SKILL.md" target="_blank" rel="noopener">SKILL.md</a>
       <button class="icon-btn" id="theme-btn" type="button">Theme</button>
@@ -485,7 +485,8 @@
       </div>
 
       <div class="input-row" id="custom-row" hidden>
-        <input type="text" id="custom-codes" placeholder="e.g. us, ca, uk, sg (comma or space separated)" value="us, ca, uk" />
+        <input type="text" id="custom-codes" placeholder="e.g. us, ca, uk, south korea (comma separated)" value="us, ca, uk" />
+        <span id="custom-hint" style="font-size:12px;color:var(--warn);" hidden></span>
       </div>
 
       <div class="code-box">
@@ -588,16 +589,26 @@
     document.documentElement.dataset.theme = next;
   });
 
-  // Tabs
+  // Tabs (with keyboard arrow/Home/End support)
   const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
-  tabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      tabs.forEach((t) => {
-        const active = t === tab;
-        t.setAttribute('aria-selected', String(active));
-        t.tabIndex = active ? 0 : -1;
-        document.getElementById(t.getAttribute('aria-controls')).hidden = !active;
-      });
+  function activateTab(tab, focus) {
+    tabs.forEach((t) => {
+      const active = t === tab;
+      t.setAttribute('aria-selected', String(active));
+      t.tabIndex = active ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !active;
+    });
+    if (focus) tab.focus();
+  }
+  tabs.forEach((tab, idx) => {
+    tab.addEventListener('click', () => activateTab(tab, false));
+    tab.addEventListener('keydown', (e) => {
+      let next;
+      if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') next = (idx + tabs.length - 1) % tabs.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = tabs.length - 1;
+      if (next !== undefined) { e.preventDefault(); activateTab(tabs[next], true); }
     });
   });
 
@@ -608,13 +619,39 @@
   const promptLabel = document.getElementById('prompt-label');
   const customRow = document.getElementById('custom-row');
   const customInput = document.getElementById('custom-codes');
+  const customHint = document.getElementById('custom-hint');
+
+  const VALID_CODES = new Set(Object.keys(PATHWAYS_CATALOG.country_codes || {}));
+  const ALIASES = PATHWAYS_CATALOG.aliases || {};
+
+  function resolveCustomCodes(raw) {
+    const tokens = raw.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+    const resolved = [];
+    const invalid = [];
+    for (const token of tokens) {
+      if (VALID_CODES.has(token)) {
+        if (!resolved.includes(token)) resolved.push(token);
+      } else if (Object.prototype.hasOwnProperty.call(ALIASES, token)) {
+        const code = ALIASES[token];
+        if (!resolved.includes(code)) resolved.push(code);
+      } else {
+        invalid.push(token);
+      }
+    }
+    return { resolved, invalid };
+  }
 
   function countryFlags() {
+    customHint.hidden = true;
     if (selectedScope === 'us') return ' --country us';
     if (selectedScope === 'eu') return ' --country uk --country de --country fr --country nl';
     if (selectedScope === 'custom') {
-      const codes = customInput.value.split(/[\s,]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
-      return codes.map(c => ' --country ' + c).join('');
+      const { resolved, invalid } = resolveCustomCodes(customInput.value);
+      if (invalid.length) {
+        customHint.textContent = 'Ignored unknown: ' + invalid.join(', ');
+        customHint.hidden = false;
+      }
+      return resolved.map(c => ' --country ' + c).join('');
     }
     return '';
   }
@@ -733,6 +770,7 @@ uvx borderless -p profile.yaml${flags} --json > report.json`;
   const reportRoot = document.getElementById('report-root');
 
   function showError(msg) {
+    reportRoot.replaceChildren();
     viewerError.textContent = msg;
     viewerError.hidden = false;
   }
@@ -744,7 +782,15 @@ uvx borderless -p profile.yaml${flags} --json > report.json`;
 
   function renderReport(data) {
     clearError();
-    if (!data || typeof data !== 'object' || (!data.us && !Array.isArray(data.international))) {
+    if (!data || typeof data !== 'object') {
+      showError('Invalid borderless report JSON. Generate one with: uvx borderless -p profile.yaml --json > report.json');
+      return;
+    }
+    if (typeof data.error === 'string' && data.error) {
+      showError('CLI error from report JSON: ' + data.error);
+      return;
+    }
+    if (!data.us && !Array.isArray(data.international)) {
       showError('Invalid borderless report JSON. Generate one with: uvx borderless -p profile.yaml --json > report.json');
       return;
     }
@@ -850,10 +896,12 @@ uvx borderless -p profile.yaml${flags} --json > report.json`;
       reportRoot.appendChild(el('div', { class: 'label', text: 'International Pathways (' + data.international.length + ')' }));
       const tbody = el('tbody');
       for (const p of data.international) {
+        if (!p || typeof p !== 'object') continue;
+        const evItems = Array.isArray(p.evidence) ? p.evidence : [];
         const detail = el('details', {}, [
           el('summary', { text: 'Evidence & notes' }),
           el('ul', { class: 'ev-list' }, [
-            ...(p.evidence || []).map(item => el('li', { text: String(item) })),
+            ...evItems.map(item => el('li', { text: String(item) })),
             p.notes ? el('li', { text: 'Note: ' + String(p.notes) }) : null,
           ]),
         ]);
@@ -877,10 +925,17 @@ uvx borderless -p profile.yaml${flags} --json > report.json`;
   }
 
   function handleJsonText(raw) {
+    let parsed;
     try {
-      renderReport(JSON.parse(raw));
+      parsed = JSON.parse(raw);
     } catch (err) {
       showError('Could not parse JSON: ' + err.message);
+      return;
+    }
+    try {
+      renderReport(parsed);
+    } catch (err) {
+      showError('Could not render report JSON: ' + err.message);
     }
   }
 
@@ -889,7 +944,7 @@ uvx borderless -p profile.yaml${flags} --json > report.json`;
   fileInput.addEventListener('change', () => {
     const file = fileInput.files && fileInput.files[0];
     if (!file) return;
-    file.text().then(handleJsonText);
+    file.text().then(handleJsonText, (err) => showError('Could not read file: ' + err.message));
   });
 
   const dropzone = document.getElementById('dropzone');
@@ -899,7 +954,7 @@ uvx borderless -p profile.yaml${flags} --json > report.json`;
     e.preventDefault();
     dropzone.classList.remove('over');
     const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-    if (file) file.text().then(handleJsonText);
+    if (file) file.text().then(handleJsonText, (err) => showError('Could not read file: ' + err.message));
   });
 
   const pastePanel = document.getElementById('paste-panel');

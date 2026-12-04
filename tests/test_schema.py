@@ -126,9 +126,28 @@ def test_static_docs_page_has_valid_embedded_json():
     assert "const EXAMPLE_REPORT = {" in docs_html
     assert "const PATHWAYS_CATALOG = {" in docs_html
     assert (REPO_ROOT / "SKILL.md").exists()
-    # Ensure JSON payloads embedded in docs/index.html parse cleanly
+    extracted = {}
     for marker in ("const EXAMPLE_REPORT = ", "const PATHWAYS_CATALOG = "):
         start = docs_html.index(marker) + len(marker)
         end = docs_html.index(";\n", start)
         payload = json.loads(docs_html[start:end].replace("<\\/", "</"))
         assert payload["schema_version"] == SCHEMA_VERSION
+        extracted[marker] = payload
+    assert extracted["const PATHWAYS_CATALOG = "] == pathways_catalog()
+
+
+def test_evaluate_accepts_country_sequences_and_empty_list():
+    profile = {"name": "Jane", "nationality": "Canadian"}
+    all_intl = evaluate(profile).intl_results
+    assert len(evaluate(profile, country=[]).intl_results) == len(all_intl)
+    assert evaluate(profile, country=["us"]).intl_results == []
+    dedup = evaluate(profile, country=["us", "fr", "fr", "uk"])
+    assert [p.country_code for p in dedup.intl_results] == ["fr", "uk"]
+
+
+def test_schema_accepts_integer_years_and_rejects_whitespace_pattern():
+    schema = profile_json_schema()
+    work_props = schema["properties"]["work_experience"]["items"]["properties"]
+    assert any(opt.get("type") == "integer" for opt in work_props["start"]["oneOf"])
+    assert any(opt.get("type") == "integer" for opt in work_props["end"]["oneOf"])
+    assert schema["properties"]["name"]["pattern"] == r"\S"

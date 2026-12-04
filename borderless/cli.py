@@ -342,6 +342,16 @@ def main(
 ) -> None:
     """Evaluate visa eligibility (US EB-1A/EB-1B/NIW/O-1A + international alternatives)."""
     if ctx.invoked_subcommand is not None:
+        misplaced = [
+            name for name in ("profile", "countries", "review", "provider", "model", "as_json")
+            if ctx.get_parameter_source(name) == click.core.ParameterSource.COMMANDLINE
+        ]
+        if misplaced:
+            raise click.UsageError(
+                f"Pass options after the '{ctx.invoked_subcommand}' subcommand "
+                f"(unexpected before subcommand: {', '.join(misplaced)}).",
+                ctx=ctx,
+            )
         return
 
     try:
@@ -372,14 +382,18 @@ def main(
     if as_json:
         llm_payload = None
         if review:
-            from .llm_review import llm_review
+            from .llm_review import DEFAULT_MODELS, llm_review
 
             try:
                 analysis = llm_review(report, data, provider=provider, model=model, country=review_country)
             except ValueError as exc:
                 click.echo(json.dumps({"schema_version": SCHEMA_VERSION, "error": str(exc)}, indent=2, ensure_ascii=False))
                 ctx.exit(1)
-            llm_payload = {"provider": provider, "model": model, "analysis": analysis}
+            llm_payload = {
+                "provider": provider,
+                "model": model or DEFAULT_MODELS.get(provider),
+                "analysis": analysis,
+            }
         payload = report_to_dict(
             report,
             profile_warnings=profile_warnings,

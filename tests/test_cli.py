@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import warnings
 from unittest.mock import patch
 
 from click.testing import CliRunner
@@ -63,16 +64,27 @@ def test_main_country_filter(tmp_path):
 def test_main_json_and_repeatable_countries(tmp_path):
     profile = tmp_path / "profile.yaml"
     profile.write_text("name: Test User\nnationality: Indian\nextra_unknown: yes\n")
-    result = CliRunner().invoke(
-        main,
-        ["-p", str(profile), "--country", "uk", "--country", "fr", "--json"],
-    )
+    with warnings.catch_warnings(record=True) as leaked:
+        warnings.simplefilter("always", UserWarning)
+        result = CliRunner().invoke(
+            main,
+            ["-p", str(profile), "--country", "uk", "--country", "fr", "--country", "uk", "--json"],
+        )
     assert result.exit_code == 0
+    assert leaked == []
     payload = json.loads(result.output)
     assert payload["schema_version"] == "1"
     assert "us" not in payload
     assert [p["code"] for p in payload["international"]] == ["uk", "fr"]
     assert any("extra_unknown" in w for w in payload["warnings"])
+
+
+def test_misplaced_group_option_before_subcommand_fails_clearly(tmp_path):
+    profile = tmp_path / "foo.yaml"
+    profile.write_text("name: Test User\n")
+    res = CliRunner().invoke(main, ["-p", str(profile), "validate"])
+    assert res.exit_code == 2
+    assert "after the 'validate' subcommand" in res.output
 
 
 def test_main_json_error_returns_json_and_nonzero(tmp_path):
@@ -90,6 +102,7 @@ def test_main_json_with_review(tmp_path):
     assert result.exit_code == 0
     payload = json.loads(result.output)
     assert payload["llm_review"]["analysis"] == "Mock analysis"
+    assert payload["llm_review"]["model"] is not None
 
 
 def test_main_json_review_error_returns_json(tmp_path):
