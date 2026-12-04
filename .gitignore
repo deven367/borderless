@@ -1,0 +1,17 @@
+*.egg-info/
+.pytest_cache/
+.DS_Store
+.venv/
+.env
+__pycache__/
+*.pyc
+*.pyo
+dist/
+build/
+htmlcov/
+.coverage
+
+# Keep personal profiles and generated reports out of version control
+profile.yaml
+report.md
+reports/

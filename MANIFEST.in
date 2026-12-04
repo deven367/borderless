@@ -1,0 +1,7 @@
+prune cv
+prune evidence
+prune reports
+exclude profile.yaml
+exclude report.md
+exclude AGENTS.md
+global-exclude *.pdf *.yaml *.yml

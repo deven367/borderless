@@ -1,0 +1,104 @@
+# Example candidate profile for borderless (all details below are synthetic).
+# Copy to profile.yaml (gitignored) and replace with your own evidence:
+#   cp profile.example.yaml profile.yaml
+#   borderless -p profile.yaml
+
+name: Jane Doe
+nationality: Canadian
+country_of_birth: Canada  # optional; never inferred from nationality
+field: "Natural Language Processing, Machine Learning, Artificial Intelligence"
+
+proposed_endeavor: >
+  Developing interpretable evaluation benchmarks and safety verification tools
+  for large language models deployed in clinical and scientific research workflows.
+
+education:
+  - id: phd_cs
+    degree: Doctor of Philosophy in Computer Science
+    institution: Example University
+    year: 2027
+    status: expected
+  - id: ms_cs
+    degree: Master of Science in Computer Science
+    institution: Example Institute of Technology
+    year: 2022
+    status: completed
+
+publications:
+  - title: "Interpretable Attention Benchmarks for Clinical Language Models"
+    venue: NeurIPS 2025
+    year: 2025
+    peer_reviewed: true
+    first_author: true
+    citations: 18
+  - title: "Robustness of Retrieval-Augmented Generation Under Distribution Shift"
+    venue: ACL 2024
+    year: 2024
+    peer_reviewed: true
+    first_author: true
+    citations: 27
+
+metrics:
+  total_citations: 45
+  h_index: 2
+  paper_count: 2
+  source: Google Scholar
+
+reviewing:
+  - venue: NeurIPS
+    year: 2026
+    role: reviewer
+    tier: "A*"
+  - venue: ACL
+    year: 2025
+    role: reviewer
+    tier: "A*"
+
+work_experience:
+  - title: Graduate Research Assistant
+    organization: Example University
+    start: 2022-09
+    end: present
+    critical_role: false
+    distinguished: true
+    description: Research on LLM interpretability and clinical evaluation benchmarks.
+  - title: Machine Learning Research Intern
+    organization: Example AI Labs
+    start: 2025-06
+    end: 2025-08
+    critical_role: false
+    distinguished: true
+    description: Built automated evaluation harnesses for production open-source models.
+
+open_source_contributions:
+  - project: example-eval-suite
+    impact: "Open-source benchmark suite used by multiple research groups"
+    role: author
+
+# Optional structured sections (uncomment and populate when documented):
+# niw_waiver:
+#   argument: >
+#     Explain why waiving the job-offer and labor-certification requirements
+#     benefits the United States on balance.
+#   evidence:
+#     - "Public open-source benchmark adoption metrics"
+#     - "Independent citations from external research groups"
+#
+# eb1b_job_offer:
+#   employer: Example Research Lab
+#   country: US
+#   position_type: permanent_research  # tenured | tenure_track | permanent_research
+#   employer_type: private_research    # university | higher_education | private_research
+#   offer_letter: "Offer letter dated YYYY-MM-DD"
+#   full_time_researchers: 5
+#   research_accomplishments:
+#     - "Published peer-reviewed research and patents"
+#
+# salary:
+#   amount: 210000
+#   currency: USD
+#   role: Research Scientist
+#   percentile: 92
+#   comparison_source: BLS OEWS / Levels.fyi
+#   comparison_field: Computer and Information Research Scientists
+#   comparison_location: San Francisco Bay Area, CA

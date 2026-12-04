@@ -1,0 +1,81 @@
+name: Publish to PyPI
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build, test, and verify distributions
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+
+      - name: Install dependencies
+        run: uv sync --extra dev
+
+      - name: Verify release tag matches package version
+        if: github.event_name == 'release'
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          PKG_VERSION=$(uv run python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          if [ "$TAG_VERSION" != "$PKG_VERSION" ]; then
+            echo "ERROR: release tag ($GITHUB_REF_NAME) does not match pyproject.toml version ($PKG_VERSION)" >&2
+            exit 1
+          fi
+
+      - name: Run pytest
+        run: uv run pytest
+
+      - name: Build sdist and wheel
+        run: uv build --out-dir dist
+
+      - name: Verify distributions exclude private files and pass twine check
+        run: |
+          tar -tzf dist/borderless-*.tar.gz | tee sdist-files.txt
+          uv run python -c "import glob, zipfile; print('\n'.join(zipfile.ZipFile(glob.glob('dist/borderless-*.whl')[0]).namelist()))" | tee wheel-files.txt
+          PATTERN='(^|/)(cv|evidence|reports)/|profile\.yaml|report\.md|AGENTS\.md|\.pdf$'
+          if grep -E "$PATTERN" sdist-files.txt || grep -E "$PATTERN" wheel-files.txt; then
+            echo "ERROR: private file leaked into release distribution" >&2
+            exit 1
+          fi
+          uvx twine check --strict dist/*
+
+      - name: Upload distribution artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-dists
+          path: dist/
+
+  publish:
+    name: Publish to PyPI (Trusted Publishing)
+    needs: [build]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/borderless
+    permissions:
+      id-token: write
+    steps:
+      - name: Download distribution artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: release-dists
+          path: dist/
+
+      - name: Publish distributions to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/
