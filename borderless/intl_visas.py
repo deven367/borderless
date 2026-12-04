@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
+from typing import Sequence
 
 from .criteria import Strength
 from .profile_loader import completed_education
@@ -251,9 +252,9 @@ def evaluate_international(
     profile: dict,
     us_met: int = 0,
     us_strong: int = 0,
-    country: str | None = None,
+    country: str | Sequence[str] | None = None,
 ) -> list[IntlPathway]:
-    """Score international pathways, optionally for a single country."""
+    """Score international pathways, optionally for one or more countries."""
     education = completed_education(profile)
     pubs, cites, reviews = _pub_count(profile), _citations(profile), _review_count(profile)
     phd = _has_phd(education)
@@ -265,7 +266,12 @@ def evaluate_international(
     talent, evidence = _talent_score(pubs, cites, reviews, phd, us_met, us_strong)
     if profile.get("field"):
         evidence.append(f"Field: {profile['field']}")
-    codes = [country] if country else _PATHWAYS
+    if country is None:
+        codes = list(_PATHWAYS)
+    elif isinstance(country, str):
+        codes = [country]
+    else:
+        codes = list(dict.fromkeys(c for c in country if c != "us"))
     results = []
     for code in codes:
         for name, kind, rule, notes in _PATHWAYS.get(code, ()):

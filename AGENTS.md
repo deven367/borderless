@@ -8,6 +8,11 @@ Assess profile evidence signals for US employment-based immigration categories a
 
 ```bash
 uv sync --extra dev
+uv run borderless schema
+uv run borderless validate -p profile.example.yaml --json
+uv run borderless -p profile.example.yaml --json
+uv run borderless -p profile.example.yaml --country uk --country fr --json
+uv run borderless pathways --json
 uv run borderless -p profile.example.yaml
 uv run borderless -p profile.example.yaml --review
 uv run borderless --review --provider anthropic
@@ -24,11 +29,15 @@ borderless/
   evaluator.py         # scoring engine: maps profile evidence → criteria → strength ratings
   intl_visas.py        # shared signals/scoring rules + declarative pathway metadata
   profile_loader.py    # field validation, metric warnings, degree completion, date bounds
-  cli.py               # rich CLI output
+  cli.py               # rich CLI output, --json mode, and schema/validate/pathways subcommands
   cli_options.py       # profile/review/provider/model options shared by both commands
+  schema.py            # JSON Schema, annotated YAML template, structured validation, JSON serializer
   markdown_report.py   # borderless-report markdown output
   policy.py            # dated visa availability shared by all report surfaces
   llm_review.py        # OpenRouter/Anthropic/OpenAI/DeepSeek review
+docs/
+  index.html           # static zero-backend GitHub Pages agent on-ramp & local report.json viewer
+SKILL.md               # agent-agnostic local CV-to-evaluation skill instructions
 tests/
   test_cli.py
   test_evaluator.py
@@ -43,7 +52,7 @@ pyproject.toml         # package config, deps, console-script entry points
 ## Development instructions
 
 1. Run commands via `uv run` or `.venv/bin/python`.
-2. Keep the project a CLI tool (`rich` + `click` + `pyyaml`) — no GUI components.
+2. Keep the Python package a CLI tool (`rich` + `click` + `pyyaml`) — no Python GUI components. Static GitHub Pages assets live separately in `docs/`.
 3. Console-script entry points: `borderless` → `borderless.cli:main` and `borderless-report` → `borderless.markdown_report:main`.
 4. Tests use pytest with 80% minimum coverage: `uv run pytest`.
 5. Keep personal profiles (`profile.yaml`), CVs, and exhibits out of this public repository.
