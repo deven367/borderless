@@ -1,6 +1,6 @@
 [project]
 name = "borderless"
-version = "0.2.0"
+version = "0.3.0"
 description = "Evaluate profile evidence for US and international talent/skilled-migration visas"
 readme = "README.md"
 license = "MIT"
