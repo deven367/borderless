@@ -1,6 +1,7 @@
 """Tests for LLM review module."""
 
 import json
+import sys
 from unittest.mock import MagicMock, patch
 
 import httpx
@@ -31,6 +32,11 @@ def test_llm_review_unknown_provider():
         llm_review(report, MINIMAL_PROFILE, provider="invalid")
 
 
+@pytest.mark.parametrize(("provider", "sdk"), [("openrouter", "openai"), ("anthropic", "anthropic")])
+def test_review_reports_missing_optional_sdk(monkeypatch, provider, sdk):
+    monkeypatch.setitem(sys.modules, sdk, None)
+    with pytest.raises(ValueError, match=r"borderless\[review\]"):
+        llm_review(evaluate(MINIMAL_PROFILE), MINIMAL_PROFILE, provider=provider)
 
 
 @pytest.mark.parametrize("key_env,base_url", [
@@ -68,16 +74,32 @@ def test_reasoning_without_a_final_answer_is_rejected(monkeypatch, empty_content
             llm_review(evaluate(MINIMAL_PROFILE), MINIMAL_PROFILE)
 
 
+@pytest.mark.parametrize("key", [None, "", "   "])
+def test_anthropic_rejects_missing_api_key_before_creating_client(monkeypatch, key):
+    if key is None:
+        monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    else:
+        monkeypatch.setenv("ANTHROPIC_API_KEY", key)
+
+    with patch("anthropic.Anthropic") as client:
+        with pytest.raises(ValueError, match="ANTHROPIC_API_KEY"):
+            _call_anthropic("review", "test-model")
+    client.assert_not_called()
+
+
 @patch("anthropic.Anthropic")
-def test_call_anthropic_skips_thinking_blocks(mock_anthropic):
+def test_call_anthropic_skips_thinking_blocks(mock_anthropic, monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "selected-provider-key")
     thinking = MagicMock(type="thinking")
     text = MagicMock(type="text", text="Final answer")
     mock_anthropic.return_value.messages.create.return_value = MagicMock(content=[thinking, text])
     assert _call_anthropic("user msg", "claude-sonnet-5") == "Final answer"
+    mock_anthropic.assert_called_once_with(api_key="selected-provider-key")
 
 
 @patch("anthropic.Anthropic")
-def test_call_anthropic_no_text_blocks_raises(mock_anthropic):
+def test_call_anthropic_no_text_blocks_raises(mock_anthropic, monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
     mock_anthropic.return_value.messages.create.return_value = MagicMock(
         content=[MagicMock(type="thinking")]
     )

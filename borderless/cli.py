@@ -419,8 +419,6 @@ def main(
         except ValueError as exc:
             raise click.ClickException(str(exc)) from exc
         _print_llm_review(analysis, label, provider)
-    else:
-        console.print("\n  [dim]Run with --review for LLM-powered analysis and action plan.[/dim]\n")
 
 
 @main.command("schema")

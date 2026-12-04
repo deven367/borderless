@@ -15,6 +15,10 @@ from .intl_visas import COUNTRY_NAMES
 from .policy import visa_availability
 
 PROVIDERS = ("openrouter", "anthropic", "openai", "deepseek")
+_MISSING_REVIEW_EXTRA = (
+    "Install review dependencies with pip install 'borderless[review]' "
+    "or pass --from 'borderless[review]' to uvx."
+)
 
 SYSTEM_PROMPT = """\
 You are an experienced immigration strategist specializing in global talent mobility \
@@ -103,6 +107,13 @@ def _report_to_text(report: EvaluationReport, profile: dict) -> str:
     return "\n".join(lines)
 
 
+def _require_api_key(env_var: str) -> str:
+    api_key = os.environ.get(env_var)
+    if not api_key or not api_key.strip():
+        raise ValueError(f"Set {env_var} before requesting an LLM review")
+    return api_key
+
+
 def _call_openai_compatible(
     user_message: str,
     model: str,
@@ -119,12 +130,14 @@ def _call_openai_compatible(
         api_key_env: Env var name for the API key.
         extra_body: Provider-specific request options, such as disabling thinking.
     """
-    from openai import OpenAI
+    try:
+        from openai import OpenAI
+    except ModuleNotFoundError as exc:
+        if exc.name != "openai":
+            raise
+        raise ValueError(_MISSING_REVIEW_EXTRA) from exc
 
-    api_key = os.environ.get(api_key_env)
-    if not api_key or not api_key.strip():
-        raise ValueError(f"Set {api_key_env} before requesting an LLM review")
-    client_kwargs: dict = {"api_key": api_key}
+    client_kwargs: dict = {"api_key": _require_api_key(api_key_env)}
     if base_url is not None:
         client_kwargs["base_url"] = base_url
 
@@ -147,9 +160,14 @@ def _call_openai_compatible(
 
 
 def _call_anthropic(user_message: str, model: str) -> str:
-    from anthropic import Anthropic
+    try:
+        from anthropic import Anthropic
+    except ModuleNotFoundError as exc:
+        if exc.name != "anthropic":
+            raise
+        raise ValueError(_MISSING_REVIEW_EXTRA) from exc
 
-    client = Anthropic()
+    client = Anthropic(api_key=_require_api_key("ANTHROPIC_API_KEY"))
     response = client.messages.create(
         model=model,
         max_tokens=4096,

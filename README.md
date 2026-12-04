@@ -33,8 +33,21 @@ cp profile.example.yaml profile.yaml          # edit with your own evidence (git
 uv run borderless -p profile.yaml             # US + all international pathways
 uv run borderless --country us                # US only
 uv run borderless --country fr                # single country (aliases like dubai -> ae work)
-uv run borderless --review --country fr       # country-focused LLM review
 ```
+
+### Install the agent skill
+
+From the folder where you start your agent, run the matching command to download the released skill into that workspace.
+
+```bash
+# Codex
+curl -fsSL --create-dirs -o .agents/skills/borderless/SKILL.md https://raw.githubusercontent.com/deven367/borderless/v0.2.0/SKILL.md
+
+# Claude Code
+curl -fsSL --create-dirs -o .claude/skills/borderless/SKILL.md https://raw.githubusercontent.com/deven367/borderless/v0.2.0/SKILL.md
+```
+
+Open your agent in that folder and ask it to evaluate your visa options from your CV. The skill runs Borderless through `uvx`.
 
 ### Agent-First CLI & Static On-Ramp
 
@@ -62,14 +75,24 @@ See [SKILL.md](https://github.com/deven367/borderless/blob/main/SKILL.md) for th
 
 ```bash
 borderless-report -p profile.yaml -o report.md
-borderless-report -p profile.yaml -o report.md --review --provider deepseek
 ```
 
 ---
 
 ## LLM Reviews (`--review`)
 
-Both `borderless` and `borderless-report` accept `--provider` and `--model`. Each provider requires its own API key (OpenRouter and DeepSeek never fall back to `OPENAI_API_KEY`):
+Local scoring and Markdown reports work with the base install. To use `--review`, install `borderless[review]` and set the selected provider's API key. Review sends the full profile YAML and the evaluation summary to that provider.
+
+```bash
+# Install review support for both commands
+pip install 'borderless[review]'
+borderless -p profile.yaml --review --country fr
+
+# Or run a reviewed Markdown report with uvx
+uvx --from 'borderless[review]' borderless-report -p profile.yaml -o report.md --review
+```
+
+Both commands accept `--provider` and `--model`. Each provider uses its own API key.
 
 | Provider | Env Var | Default Model |
 | --- | --- | --- |

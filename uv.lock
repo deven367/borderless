@@ -48,30 +48,35 @@ name = "borderless"
 version = "0.2.0"
 source = { editable = "." }
 dependencies = [
-    { name = "anthropic" },
     { name = "click" },
-    { name = "openai" },
     { name = "pyyaml" },
     { name = "rich" },
 ]
 
 [package.optional-dependencies]
 dev = [
+    { name = "anthropic" },
+    { name = "openai" },
     { name = "pytest" },
     { name = "pytest-cov" },
+]
+review = [
+    { name = "anthropic" },
+    { name = "openai" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "anthropic" },
+    { name = "anthropic", marker = "extra == 'review'" },
+    { name = "borderless", extras = ["review"], marker = "extra == 'dev'" },
     { name = "click" },
-    { name = "openai" },
+    { name = "openai", marker = "extra == 'review'" },
     { name = "pytest", marker = "extra == 'dev'" },
     { name = "pytest-cov", marker = "extra == 'dev'" },
     { name = "pyyaml" },
     { name = "rich" },
 ]
-provides-extras = ["dev"]
+provides-extras = ["review", "dev"]
 
 [[package]]
 name = "certifi"

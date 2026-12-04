@@ -22,8 +22,6 @@ dependencies = [
     "pyyaml",
     "rich",
     "click",
-    "openai",
-    "anthropic",
 ]
 
 [project.urls]
@@ -32,7 +30,12 @@ Documentation = "https://stilltrying.io/borderless/"
 Repository = "https://github.com/deven367/borderless"
 
 [project.optional-dependencies]
+review = [
+    "openai",
+    "anthropic",
+]
 dev = [
+    "borderless[review]",
     "pytest",
     "pytest-cov",
 ]
