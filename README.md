@@ -56,7 +56,7 @@ uvx borderless -p profile.yaml --country uk --country de --country fr --json
 uvx borderless pathways --json
 ```
 
-See [SKILL.md](https://github.com/deven367/borderless/blob/main/SKILL.md) for the drop-in agent workflow, or open the static zero-backend on-ramp & in-browser `report.json` viewer at [deven367.github.io/borderless](https://deven367.github.io/borderless/) (`docs/index.html`).
+See [SKILL.md](https://github.com/deven367/borderless/blob/main/SKILL.md) for the drop-in agent workflow, or open the static zero-backend on-ramp & in-browser `report.json` viewer at [stilltrying.io/borderless](https://stilltrying.io/borderless/) (`docs/index.html`).
 
 ### Markdown Reports
 
