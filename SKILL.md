@@ -51,4 +51,4 @@ Use this skill when the user wants to evaluate their immigration or talent-visa 
    - Highlight the strongest pathways today with the exact evidence signals from the JSON output.
    - Explain clearly what remains unassessed (e.g., EB-1A final merits, O-1A totality, country-specific endorsement/salary/language rules, Visa Bulletin cutoffs).
    - List the highest-leverage evidence gaps and concrete actions over the next 6–12 months.
-   - Optionally save `report.json` (`uvx borderless -p profile.yaml --json > report.json`) or `report.md` (`uvx --from borderless borderless-report -p profile.yaml -o report.md`) so the user can view it locally in the static viewer (https://deven367.github.io/borderless/) or share it with an immigration attorney.
+   - Optionally save `report.json` (`uvx borderless -p profile.yaml --json > report.json`) or `report.md` (`uvx --from borderless borderless-report -p profile.yaml -o report.md`) so the user can view it locally in the static viewer (https://stilltrying.io/borderless/) or share it with an immigration attorney.

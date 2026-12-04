@@ -1,6 +1,6 @@
 [project]
 name = "borderless"
-version = "0.1.2"
+version = "0.2.0"
 description = "Evaluate profile evidence for US and international talent/skilled-migration visas"
 readme = "README.md"
 license = "MIT"
@@ -28,6 +28,7 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://github.com/deven367/borderless"
+Documentation = "https://stilltrying.io/borderless/"
 Repository = "https://github.com/deven367/borderless"
 
 [project.optional-dependencies]
