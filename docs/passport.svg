@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" fill="none">
+  <defs>
+    <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.5" fill="#9a9f9e" opacity=".46"/>
+    </pattern>
+    <linearGradient id="cover" x2=".95" y2="1">
+      <stop stop-color="#223e68"/><stop offset=".55" stop-color="#10294d"/><stop offset="1" stop-color="#091a34"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="1" x2=".8" y2=".1">
+      <stop stop-color="#e19c42"/><stop offset=".3" stop-color="#ffdf91"/><stop offset=".56" stop-color="#e9b965"/><stop offset=".83" stop-color="#ffe7a7"/><stop offset="1" stop-color="#eabb6d"/>
+    </linearGradient>
+    <linearGradient id="spine">
+      <stop stop-color="#040f24"/><stop offset=".22" stop-color="#486187" stop-opacity=".75"/>
+      <stop offset=".55" stop-color="#00132e" stop-opacity=".75"/><stop offset="1" stop-color="#254975" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="paper" x2=".8" y2="1">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#faf4e9"/>
+    </linearGradient>
+    <filter id="lift" x="-40%" y="-40%" width="180%" height="200%">
+      <feDropShadow dx="1" dy="2" stdDeviation="2" flood-color="#241304" flood-opacity=".22"/>
+      <feDropShadow dx="2" dy="10" stdDeviation="9" flood-color="#37250f" flood-opacity=".2"/>
+    </filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".68" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <pattern id="barcode" width="21" height="40" patternUnits="userSpaceOnUse">
+      <path stroke="#1e3148" d="M1 0v40m3 0V0m7 0v40m8 0V0"/>
+      <path stroke="#1e3148" stroke-width="3" d="M7 0v40m8 0V0"/>
+    </pattern>
+    <path id="plane" d="M0-24c2.4 0 3.6 4.5 3.6 8.5v9L22 6v4L3.6 4l-.8 12 6.2 5v2L0 21l-9 2v-2l6.2-5-.8-12L-22 10V6L-3.6-6.5v-9C-3.6-19.5-2.4-24 0-24Z"/>
+  </defs>
+
+  <!-- Dotted atlas and flight path -->
+  <g fill="url(#dots)">
+    <path d="M7 87l44-24 19 2 19-11 34 7 15-13 43 3 10 12-29 27 12 14 21-12 18 25-19 20-31 7-20 29-18 5-2 22 30 16-1 8-29-7-19-26-27-14-15-37 1-31-22-14-27 9zm135-49 22-15 32 4 9 13-15 7-20-7zm56 5 39-20 54 6-14 26-27 6-20 27-19-12zM152 222l28-6 28 20 35 9-10 24-24 15-26 52-9-19 4-42-22-17-10-23z"/>
+    <path d="M275 108l26-12 5-20 39-27 19 5 3 18 28-7 25 4 38-18 20 8 19-8 19 14 43 3 9 10 58 9-12 16-23-1-19 36-4-20-21 16-7 28-26 7-10 40-27-18-18 35-18-44-34 1-16-21-27-8 16 31-31 18-18-33-25 1-5-30-22 11-30-2 3-20 26-1 11-14-10-5-15 11zm-1 48 36-4 25 18 19-1 18 40 24 1-31 42-17 49-25 9-10-24-5-50-42-4-20-28zm232 112 12-20 34-11 10-14 16 21 15 21-10 27-16-1-9-14-45 9zm90 34 23-25-4 20-20 12zm-87-86 18-9 14 8-4 10z"/>
+  </g>
+  <g stroke="#eb6a34" stroke-width="2" stroke-linecap="round">
+    <path d="M51 254C88 268 122 237 115 213C106 185 71 208 95 228S174 208 202 165M374 110C431 20 492 17 487 62C481 109 410 86 452 59C483 40 524 87 567 49" stroke-dasharray="5 7"/>
+    <circle cx="43" cy="251" r="7"/><circle cx="43" cy="251" r="2" fill="#eb6a34"/>
+  </g>
+  <use href="#plane" transform="translate(583 34) rotate(42) scale(1.06)" fill="#ed662d"/>
+
+  <!-- Perforated boarding pass -->
+  <g transform="translate(237 98) rotate(11 145 86)" font-family="Arial, sans-serif" fill="#1c3050">
+    <g filter="url(#lift)">
+      <path d="M9 0H221a7 7 0 0 0 14 0h58a9 9 0 0 1 9 9v154a9 9 0 0 1-9 9h-58a7 7 0 0 0-14 0H9a9 9 0 0 1-9-9V9a9 9 0 0 1 9-9" fill="url(#paper)"/>
+      <path d="M9 0H221a7 7 0 0 0 14 0h58a9 9 0 0 1 9 9v24H0V9a9 9 0 0 1 9-9" fill="#f4773c"/>
+    </g>
+    <path d="M228 8v156" stroke="#9a998f" stroke-dasharray="4 4"/>
+    <text font-size="11" font-weight="bold" x="207" y="21" text-anchor="end" letter-spacing="1.6" fill="white">BOARDING PASS</text>
+    <use href="#plane" transform="translate(265 16) rotate(90) scale(.45)" fill="white"/>
+    <text x="144" y="77" font-size="28" font-weight="bold">LHR</text>
+    <path d="M62 68h69M87 92h120" stroke="#c3c7cb"/>
+    <use href="#plane" transform="translate(116 68) rotate(90) scale(.43)"/>
+    <g font-size="7" letter-spacing="1" font-weight="bold" fill="#677184">
+      <text x="112" y="109">GATE</text><text x="171" y="109">SEAT</text>
+    </g>
+    <g font-weight="bold" font-size="17"><text x="112" y="129">B7</text><text x="171" y="129">12A</text></g>
+    <rect x="45" y="142" width="162" height="14" fill="url(#barcode)"/>
+    <rect width="110" height="34" transform="translate(283 47) rotate(90)" fill="url(#barcode)"/>
+  </g>
+
+  <!-- Cloth cover, gilt globe and biometric mark -->
+  <g transform="translate(172 53) rotate(-13 93 129)">
+    <g filter="url(#lift)">
+      <rect x="0" y="3" width="188" height="260" rx="12" fill="#07172a"/>
+      <rect x="4" y="5" width="183" height="255" rx="10" stroke="#d4bc99" stroke-width="2" fill="#f5e2be"/>
+      <rect width="185" height="257" rx="11" fill="url(#cover)"/>
+    </g>
+    <clipPath id="cloth"><rect width="185" height="257" rx="11"/></clipPath>
+    <g clip-path="url(#cloth)"><rect width="185" height="257" filter="url(#grain)" opacity=".18" style="mix-blend-mode:overlay"/></g>
+    <rect x="1" y="2" width="15" height="253" rx="6" fill="url(#spine)"/>
+    <rect x="16" y="10" width="159" height="237" rx="6" stroke="#ebbf73" stroke-opacity=".42" stroke-width=".8"/>
+    <text x="96" y="57" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="bold" font-size="20" letter-spacing="2.2" fill="url(#gold)">PASSPORT</text>
+    <g transform="translate(96 130)" stroke="url(#gold)" stroke-width="2.4">
+      <circle r="46"/><ellipse rx="25" ry="46"/>
+      <path d="M-45 0H45M0-46v92M-40-23Q0-14 40-23M-40 23Q0 14 40 23"/>
+    </g>
+    <path fill="url(#gold)" fill-rule="evenodd" d="M81 207h30v20H81zM89 216a7 7 0 0 1 14 0h8v2h-8a7 7 0 0 1-14 0h-8v-2zm2 1a5 5 0 1 0 10 0 5 5 0 1 0-10 0"/>
+  </g>
+
+  <!-- Ink stamp -->
+  <g transform="translate(464 289) rotate(-15)" fill="#db5525" opacity=".9">
+    <g stroke="#db5525" fill="none">
+      <circle r="58" stroke-width="2.8"/><circle r="53" stroke-width="1.3"/>
+      <circle r="37" stroke-width="1.6"/><circle r="34" stroke-dasharray="1 3"/>
+      <path id="top" d="M-41 0a41 41 0 0 1 82 0" stroke="none"/>
+      <path id="bottom" d="M-49 0a49 49 0 0 0 98 0" stroke="none"/>
+    </g>
+    <g font-family="Arial, sans-serif" font-size="11.5" font-weight="bold" letter-spacing="2.3" text-anchor="middle">
+      <text><textPath href="#top" startOffset="50%">BORDERLESS</textPath></text>
+      <text><textPath href="#bottom" startOffset="50%">WORLDWIDE</textPath></text>
+    </g>
+    <use href="#plane" transform="rotate(62) scale(1.1)"/>
+    <path d="M-45-6l1.5 4.3H-39l-3.6 3 1.4 4.3L-45 3l-3.8 2.6 1.4-4.3-3.6-3h4.5zM45-6l1.5 4.3H51l-3.6 3 1.4 4.3L45 3l-3.8 2.6 1.4-4.3-3.6-3h4.5z"/>
+  </g>
+</svg>
