@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>borderless — Agent-First Visa Evidence Evaluator</title>
-<meta name="description" content="100% local CLI and agent entry point for evaluating US (EB-1A, EB-1B, EB2-NIW, O-1A) and 15 international talent/skilled-migration visa pathways." />
+<title>borderless — Visa Evidence Evaluator</title>
+<meta name="description" content="Compare your CV against US and international visa pathways. Assess evidence locally with a coding agent or the command line." />
 <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 <link rel="icon" href="favicon.ico" sizes="any" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
@@ -12,300 +12,252 @@
 <style>
   :root {
     color-scheme: light dark;
-    --bg: #ffffff;
-    --card: #f6f8fa;
-    --card-2: #ffffff;
-    --fg: #1f2328;
-    --muted: #59636e;
-    --border: #d1d9e0;
-    --accent: #0969da;
-    --accent-fg: #ffffff;
-    --success: #1a7f37;
-    --success-bg: rgba(26, 127, 55, 0.12);
-    --info: #0969da;
-    --info-bg: rgba(9, 105, 218, 0.12);
-    --warn: #9a6700;
-    --warn-bg: rgba(154, 103, 0, 0.13);
-    --danger: #cf222e;
-    --danger-bg: rgba(207, 34, 46, 0.12);
-    --code-bg: #eff2f5;
-    --radius: 10px;
-    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    --font-mono: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace;
+    --bg: light-dark(#faf9f5, #0c1320);
+    --card: light-dark(#fff, #152034);
+    --card-2: light-dark(#fff, #111b2d);
+    --fg: light-dark(#132643, #f3f4f8);
+    --muted: light-dark(#536176, #afbbcd);
+    --border: light-dark(#dce0e5, #35435a);
+    --accent: light-dark(#c34110, #ff9667);
+    --orange: light-dark(#e85c21, #ff854e);
+    --accent-fg: light-dark(#fff, #172132);
+    --success: light-dark(#16723c, #60d67b);
+    --success-bg: rgba(46, 170, 84, .14);
+    --info: light-dark(#225dae, #85b9ff);
+    --info-bg: rgba(73, 145, 255, .14);
+    --warn: light-dark(#835500, #efbc56);
+    --warn-bg: rgba(224, 158, 12, .14);
+    --danger: light-dark(#b32e38, #ff827c);
+    --danger-bg: rgba(239, 70, 70, .13);
+    --code-bg: light-dark(#eff2f6, #243049);
+    --radius: 14px;
+    --font-sans: "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #0d1117;
-      --card: #161b22;
-      --card-2: #0d1117;
-      --fg: #e6edf3;
-      --muted: #8b949e;
-      --border: #30363d;
-      --accent: #4493f8;
-      --accent-fg: #0d1117;
-      --success: #3fb950;
-      --success-bg: rgba(63, 185, 80, 0.15);
-      --info: #58a6ff;
-      --info-bg: rgba(88, 166, 255, 0.15);
-      --warn: #d29922;
-      --warn-bg: rgba(210, 153, 34, 0.16);
-      --danger: #f85149;
-      --danger-bg: rgba(248, 81, 73, 0.16);
-      --code-bg: #1c2128;
-    }
-  }
-  :root[data-theme="dark"] {
-    --bg: #0d1117;
-    --card: #161b22;
-    --card-2: #0d1117;
-    --fg: #e6edf3;
-    --muted: #8b949e;
-    --border: #30363d;
-    --accent: #4493f8;
-    --accent-fg: #0d1117;
-    --success: #3fb950;
-    --success-bg: rgba(63, 185, 80, 0.15);
-    --info: #58a6ff;
-    --info-bg: rgba(88, 166, 255, 0.15);
-    --warn: #d29922;
-    --warn-bg: rgba(210, 153, 34, 0.16);
-    --danger: #f85149;
-    --danger-bg: rgba(248, 81, 73, 0.16);
-    --code-bg: #1c2128;
-  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
   *, *::before, *::after { box-sizing: border-box; }
   body {
     margin: 0;
     background: var(--bg);
     color: var(--fg);
-    font-family: var(--font-sans);
-    font-size: 14px;
-    line-height: 1.6;
+    font: 15px/1.55 var(--font-sans);
   }
-  .shell {
-    max-width: 920px;
-    margin: 0 auto;
-    padding: 28px 20px 56px;
+  h1, h2, h3, p { margin: 0; }
+  h2, .section-heading h1 { font-size: 26px; line-height: 1.2; letter-spacing: -.04em; }
+  button, select, input, textarea { color: inherit; font: inherit; }
+  button, select { cursor: pointer; }
+  button { background: none; border: 0; padding: 0; }
+  button:disabled { opacity: .6; cursor: default; }
+  :focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+  svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+    stroke-linecap: round;
   }
-  header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 10px;
-  }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  .brand h1 {
-    margin: 0;
-    font-size: 24px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
-  .mono-pill {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    padding: 3px 9px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--card);
-    color: var(--muted);
-  }
-  .header-right {
+  .shell { width: min(1120px, 90%); margin: auto; }
+  header { border-bottom: 1px solid var(--border); }
+  header .shell, .brand, .header-right, .header-right a, .tabs, .tabs button,
+  .methods button, .btn, .code-bar, .code-title, .privacy {
     display: flex;
     align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
+    gap: 8px;
   }
-  .privacy-pill {
-    font-size: 12px;
-    color: var(--success);
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-weight: 500;
-  }
-  .dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 999px;
-    background: var(--success);
-  }
-  .icon-btn {
-    appearance: none;
-    border: 1px solid var(--border);
-    background: var(--card);
-    color: var(--fg);
-    border-radius: 8px;
-    padding: 5px 10px;
-    font: inherit;
-    font-size: 12px;
-    cursor: pointer;
+  header .shell { height: 78px; justify-content: space-between; }
+  .brand { font-size: 26px; letter-spacing: -.055em; font-weight: 700; }
+  .brand img { width: 36px; height: 36px; }
+  .header-right { gap: 20px; }
+  .header-right a {
     text-decoration: none;
+    color: inherit;
+    font-size: 14px;
+    font-weight: 600;
   }
-  .icon-btn:hover { border-color: var(--accent); }
-  .lead {
-    margin: 0 0 20px;
+  .header-right a:hover, #theme-btn:hover { color: var(--accent); }
+  .header-right a svg:first-child { width: 20px; height: 20px; fill: currentColor; stroke: none; }
+  .header-right a svg:last-child { width: 15px; height: 15px; color: var(--muted); }
+  #theme-btn {
+    display: grid;
+    place-items: center;
+    height: 40px;
+    width: 40px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--card);
+  }
+  .tabs { gap: clamp(18px, 3vw, 42px); height: 100%; }
+  .tabs button {
+    height: 100%;
+    position: relative;
     color: var(--muted);
     font-size: 15px;
-    max-width: 72ch;
-  }
-  .tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 0 0 18px;
-  }
-  .tabs button {
-    appearance: none;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--card);
-    color: var(--muted);
-    padding: 9px 14px;
-    font: inherit;
-    font-size: 13.5px;
     font-weight: 500;
-    cursor: pointer;
   }
-  .tabs button:hover { color: var(--fg); }
-  .tabs button[aria-selected="true"] {
-    color: var(--fg);
-    border-color: var(--accent);
-    box-shadow: inset 0 -2px 0 var(--accent);
+  .tabs button:focus-visible { outline-offset: -2px; }
+  .tabs button:hover, .tabs button[aria-selected="true"] { color: var(--fg); }
+  .tabs button[aria-selected="true"] { text-shadow: 0.35px 0 currentColor, -0.35px 0 currentColor; }
+  .tabs button[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 3px;
+    background: var(--orange);
   }
+  .hero {
+    display: grid;
+    grid-template-columns: 48% 52%;
+    align-items: center;
+    padding: 30px 0 24px;
+  }
+  .hero img { display: block; height: auto; width: 105%; margin-left: -2%; }
+  .hero h1 { font-size: clamp(54px, 6.1vw, 82px); line-height: 1; letter-spacing: -.065em; }
+  .hero em {
+    display: block;
+    font: italic 1.12em/.98 Georgia, "Times New Roman", serif;
+    letter-spacing: -.055em;
+    color: var(--orange);
+  }
+  .hero p {
+    max-width: 490px;
+    margin-top: 24px;
+    font-size: clamp(17px, 1.35vw, 19px);
+    color: var(--muted);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+  .hero strong { color: var(--fg); }
   .card {
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 20px;
+    border-radius: 20px;
+    padding: 26px;
+    box-shadow: 0 10px 32px #13264308, 0 2px 5px #13264305;
+    overflow-wrap: anywhere;
   }
-  .card + .card { margin-top: 14px; }
-  .label {
-    font-size: 11.5px;
+  .builder {
+    display: grid;
+    grid-template-columns: minmax(302px, 32%) minmax(0, 1fr);
+    gap: clamp(28px, 4vw, 56px);
+    padding-left: 36px;
+  }
+  .settings { padding: 8px 0; }
+  .settings h2 { margin-bottom: 21px; }
+  .field-label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 14px;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--muted);
-    margin: 0 0 8px;
   }
-  .chip-row {
+  .methods {
     display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-    margin-bottom: 16px;
-  }
-  .chip {
-    appearance: none;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    background: var(--card-2);
-    color: var(--muted);
-    padding: 5px 12px;
-    font: inherit;
-    font-size: 12.5px;
-    font-weight: 500;
-    cursor: pointer;
-  }
-  .chip:hover { color: var(--fg); }
-  .chip[aria-pressed="true"] {
-    background: var(--accent);
-    color: var(--accent-fg);
-    border-color: var(--accent);
-  }
-  .input-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 14px;
-    align-items: center;
-  }
-  input[type="text"], textarea {
-    font: inherit;
-    color: var(--fg);
-    background: var(--card-2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 7px 10px;
-  }
-  input[type="text"] { min-width: 220px; flex: 1; }
-  textarea {
-    width: 100%;
-    min-height: 110px;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    resize: vertical;
-  }
-  .code-box {
+    border-radius: 11px;
+    padding: 4px;
     background: var(--code-bg);
+    margin-bottom: 20px;
+  }
+  .methods button {
+    flex: 1;
+    justify-content: center;
+    border-radius: 8px;
+    padding: 9px 0;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .methods button:hover { color: var(--fg); }
+  .methods [aria-pressed="true"] {
+    background: var(--card);
+    color: var(--fg);
+    box-shadow: 0 1px 4px #0a1a3630;
+  }
+  .methods [aria-pressed="true"] svg { color: var(--orange); }
+  .destination { position: relative; }
+  .destination svg {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    left: 14px;
+    pointer-events: none;
+  }
+  .destination svg:last-child { left: auto; right: 14px; }
+  select, input[type="text"], textarea {
+    width: 100%;
+    background: var(--card-2);
     border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 13px;
+  }
+  select { appearance: none; padding-inline: 41px; }
+  select:hover, input:hover { border-color: var(--muted); }
+  #custom-row { margin-top: 12px; }
+  #custom-hint { display: block; margin-top: 5px; color: var(--danger); font-size: 13px; }
+  #instructions { margin-top: 19px; color: var(--muted); font-size: 14px; }
+  .code-box {
+    background: light-dark(#11213b, #091222);
+    color: #edf2fe;
     border-radius: var(--radius);
     overflow: hidden;
   }
   .code-bar {
-    display: flex;
-    align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    padding: 9px 14px;
-    border-bottom: 1px solid var(--border);
-    background: var(--card);
-    font-size: 12.5px;
-    color: var(--muted);
+    border-bottom: 1px solid #ffffff26;
+    padding: 14px 20px 14px 24px;
   }
-  .btn {
-    appearance: none;
-    border: 1px solid var(--border);
-    border-radius: 7px;
+  .code-title { font-size: 14px; font-weight: 600; gap: 10px; }
+  .code-title svg { color: #ff9966; width: 20px; height: 20px; }
+  .btn, .chip {
     background: var(--card-2);
-    color: var(--fg);
-    padding: 5px 11px;
-    font: inherit;
-    font-size: 12.5px;
-    font-weight: 500;
-    cursor: pointer;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 8px 14px;
   }
-  .btn:hover { border-color: var(--accent); }
-  .btn-primary {
+  .btn:hover, .chip:hover { border-color: var(--accent); }
+  .btn-primary, .chip[aria-pressed="true"] {
     background: var(--accent);
     color: var(--accent-fg);
     border-color: var(--accent);
   }
+  #copy-btn {
+    background: #ff8851;
+    color: #101d34;
+    border: none;
+    padding: 8px 15px;
+  }
+  #copy-btn:hover:enabled { background: #ffa074; }
+  #copy-btn svg { width: 16px; height: 16px; stroke-width: 2; }
+  #copy-feedback { padding: 12px 24px 0; color: #ffbc91; font-size: 14px; }
   pre.prompt {
     margin: 0;
-    padding: 14px 16px;
-    font-family: var(--font-mono);
-    font-size: 12.5px;
-    line-height: 1.55;
+    padding: 20px 24px 22px;
+    font: 14px/1.65 var(--font-mono);
     white-space: pre-wrap;
-    word-break: break-word;
+    overflow-wrap: anywhere;
   }
-  .steps {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    margin-top: 16px;
-  }
-  .step {
-    background: var(--card-2);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 12px 14px;
-  }
-  .step-num {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--info);
+  .prompt .number { color: #ff9966; }
+  .prompt .command { color: #98dfcc; }
+  .prompt .comment { color: #acbcd4; }
+  .privacy { justify-content: center; color: var(--muted); font-size: 13px; margin: 18px 0; }
+  .privacy svg { width: 16px; height: 16px; }
+  .section-heading { padding: 42px 0 24px; }
+  .section-heading p { color: var(--muted); margin-top: 6px; }
+  .label {
+    font-size: 12px;
     font-weight: 600;
-    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--muted);
+    margin-bottom: 8px;
   }
-  .step-title { font-weight: 600; margin-bottom: 4px; }
-  .step-desc { font-size: 12.5px; color: var(--muted); }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 7px; margin: 16px 0; }
+  .chip { font-size: 13px; padding: 6px 12px; border-radius: 20px; }
+  textarea { min-height: 110px; font: 13px var(--font-mono); resize: vertical; }
   code {
     font-family: var(--font-mono);
     font-size: 12px;
@@ -360,6 +312,7 @@
   .candidate-meta { font-size: 13px; color: var(--muted); }
   .grid-2 {
     display: grid;
+    align-items: start;
     grid-template-columns: repeat(2, 1fr);
     gap: 12px;
     margin-bottom: 16px;
@@ -428,107 +381,184 @@
     white-space: pre-line;
     margin-bottom: 16px;
   }
-  footer {
-    margin-top: 22px;
-    font-size: 12px;
+  .table-wrap, .visa-card details { overflow-x: auto; }
+  .table-wrap:focus-visible { outline-offset: -2px; }
+  .data-table { min-width: 590px; }
+  #p-explore .data-table { min-width: 820px; }
+  .crit-table { min-width: 380px; }
+  .visa-card { min-width: 0; }
+  .visa-head { flex-wrap: wrap; }
+  .data-table th { white-space: nowrap; background: var(--code-bg); }
+  .data-table code { white-space: nowrap; }
+  footer.shell {
+    border-top: 1px solid var(--border);
+    margin-top: 36px;
+    padding: 20px 0 28px;
+    font-size: 13px;
     color: var(--muted);
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 8px;
   }
-  footer a { color: var(--info); text-decoration: none; }
-  footer a:hover { text-decoration: underline; }
+  footer a { color: var(--muted); text-decoration: none; margin-right: 14px; }
+  footer a:hover { color: var(--accent); text-decoration: underline; }
   [hidden] { display: none !important; }
-  @media (max-width: 640px) {
-    .steps, .grid-2 { grid-template-columns: 1fr; }
+  @media (max-width: 980px) {
+    .shell { width: 93%; }
+    .builder { padding: 20px; gap: 22px; }
+    .tabs { gap: 20px; }
+    .hero img { width: 102%; }
+    pre.prompt { font-size: 13px; padding: 18px; }
+    .code-bar { padding: 12px 16px; }
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 800px) {
+    header .shell { height: auto; flex-wrap: wrap; padding-top: 14px; }
+    .tabs { order: 3; width: 100%; height: 48px; gap: 0; justify-content: space-around; }
+    .builder { grid-template-columns: minmax(0, 1fr); }
+    .settings { padding: 0; }
+    .hero { grid-template-columns: 51% 49%; }
+    .hero h1 { font-size: 6.6vw; }
+    .hero p { margin-top: 15px; font-size: 16px; }
+    .methods, .settings h2 { margin-bottom: 15px; }
+    #instructions { margin-top: 12px; }
+    .privacy { align-items: baseline; }
+    .privacy svg { align-self: flex-start; margin-top: 2px; }
+  }
+  @media (max-width: 600px) {
+    .shell { width: calc(100% - 32px); }
+    .brand { font-size: 23px; }
+    .brand img { width: 32px; height: 32px; }
+    .header-right { gap: 12px; }
+    .header-right a { gap: 5px; font-size: 13px; }
+    #theme-btn { width: 34px; height: 34px; }
+    .tabs { justify-content: space-between; }
+    .tabs button { font-size: clamp(12px, 3.5vw, 15px); }
+    .hero { grid-template-columns: 100%; padding: 28px 0 10px; text-align: center; }
+    .hero h1 { font-size: clamp(44px, 12vw, 62px); }
+    .hero p { margin: 16px auto 0; max-width: 390px; }
+    .hero img { width: min(76%, 290px); margin: 8px auto 0; }
+    .card { padding: 16px; border-radius: 16px; }
+    h2, .section-heading h1 { font-size: 23px; }
+    .builder { gap: 16px; }
+    .methods button, .code-title, #copy-btn { font-size: 13px; gap: 6px; }
+    .code-bar { padding: 10px 12px; }
+    #copy-btn { padding: 8px 10px; }
+    pre.prompt { padding: 14px; }
+    .dropzone { padding: 12px; }
+    .dropzone-actions { flex-direction: column; width: 100%; }
+    .btn { justify-content: center; }
+    .section-heading { padding: 24px 0 16px; }
+    footer.shell { margin-top: 20px; }
+  }
+  @media (max-width: 359px) {
+    .code-title svg, .methods svg, .header-right a svg:last-child { display: none; }
+    .code-title, #copy-btn { font-size: 12px; }
+    #copy-btn { padding: 7px; }
   }
 </style>
 </head>
 <body>
-<div class="shell">
-  <header>
-    <div class="brand">
-      <h1>borderless</h1>
-      <span class="mono-pill">uvx borderless</span>
-    </div>
+<header>
+  <div class="shell">
+    <div class="brand"><img src="favicon.svg" alt="" width="36" height="36">borderless</div>
+    <nav class="tabs" role="tablist" aria-label="Borderless tools">
+      <button id="t-agent" role="tab" aria-controls="p-agent" aria-selected="true" type="button">Get started</button>
+      <button id="t-viewer" role="tab" aria-controls="p-viewer" aria-selected="false" tabindex="-1" type="button">Report viewer</button>
+      <button id="t-explore" role="tab" aria-controls="p-explore" aria-selected="false" tabindex="-1" type="button">Pathway explorer</button>
+    </nav>
     <div class="header-right">
-      <span class="privacy-pill"><span class="dot"></span>No backend · report viewer runs in-browser</span>
-      <a class="icon-btn" href="https://github.com/deven367/borderless" target="_blank" rel="noopener">GitHub</a>
-      <a class="icon-btn" href="https://github.com/deven367/borderless/blob/main/SKILL.md" target="_blank" rel="noopener">SKILL.md</a>
-      <button class="icon-btn" id="theme-btn" type="button">Theme</button>
+      <a href="https://github.com/deven367/borderless" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .8a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.55v-2.14c-3.21.7-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.74-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.16-1.18 3.16-1.18.64 1.59.24 2.76.12 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.42.36.78 1.06.78 2.14v3.17c0 .3.21.66.79.55A11.5 11.5 0 0 0 12 .8Z"/></svg>
+        GitHub
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+      </a>
+      <button id="theme-btn" type="button" aria-label="Toggle dark mode">
+        <svg id="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9.2 9.2 0 0 1 11 3 9.1 9.1 0 1 0 21 13Z"/></svg>
+        <svg id="sun" viewBox="0 0 24 24" aria-hidden="true" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
     </div>
-  </header>
+  </div>
+</header>
 
-  <p class="lead">
-    Score candidate profile evidence across US employment-based visas (<strong>EB-1A</strong>, <strong>EB-1B</strong>, <strong>EB2-NIW</strong>, <strong>O-1A</strong>) and <strong>15 international talent &amp; skilled-migration destinations</strong>. Built as an easy local entry point for coding agents.
-  </p>
-
-  <nav class="tabs" role="tablist" aria-label="borderless views">
-    <button id="t-agent" role="tab" aria-controls="p-agent" aria-selected="true" type="button">1 · Hand off to your Agent</button>
-    <button id="t-viewer" role="tab" aria-controls="p-viewer" aria-selected="false" tabindex="-1" type="button">2 · Local Report Viewer</button>
-    <button id="t-explore" role="tab" aria-controls="p-explore" aria-selected="false" tabindex="-1" type="button">3 · Pathway Explorer</button>
-  </nav>
-
-  <!-- TAB 1: AGENT HANDOFF -->
+<main class="shell">
   <section id="p-agent" role="tabpanel" aria-labelledby="t-agent">
-    <div class="card">
-      <div class="label">Choose your agent</div>
-      <div class="chip-row" id="agent-chips">
-        <button class="chip" data-agent="claude" aria-pressed="true" type="button">Claude Code / T3 Code</button>
-        <button class="chip" data-agent="codex" aria-pressed="false" type="button">Codex / Cursor</button>
-        <button class="chip" data-agent="cli" aria-pressed="false" type="button">Direct CLI Commands</button>
+    <div class="hero">
+      <div>
+        <h1>Map your visa <em>pathways.</em></h1>
+        <p>Compare your CV against <strong id="pathway-count">22 visa pathways</strong> across <strong id="country-count">16 countries</strong>. See where your evidence is strong and what’s missing.</p>
       </div>
+      <img src="passport.svg" width="640" height="380" alt="" />
+    </div>
 
-      <div class="label">Destination scope</div>
-      <div class="chip-row" id="scope-chips">
-        <button class="chip" data-scope="all" aria-pressed="true" type="button">US + 15 Countries</button>
-        <button class="chip" data-scope="us" aria-pressed="false" type="button">US Only</button>
-        <button class="chip" data-scope="eu" aria-pressed="false" type="button">UK + Europe</button>
-        <button class="chip" data-scope="custom" aria-pressed="false" type="button">Custom codes</button>
-      </div>
+    <div class="card builder">
+      <div class="settings">
+        <h2>Get started</h2>
+        <div class="field-label" id="method-label">Run with</div>
+        <div class="methods" id="methods" role="group" aria-labelledby="method-label">
+          <button data-mode="agent" aria-pressed="true" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3c1.2 7 2.2 8 9 9-6.8 1-7.8 2-9 9-1-7-2-8-8-9 6-1 7-2 8-9Zm9-2v6m-3-3h6m-3 13v4m-2-2h4"/></svg>
+            Agent prompt
+          </button>
+          <button data-mode="cli" aria-pressed="false" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6 6 6-6 6m9 0h7"/></svg>
+            CLI commands
+          </button>
+        </div>
 
-      <div class="input-row" id="custom-row" hidden>
-        <input type="text" id="custom-codes" placeholder="e.g. us, ca, uk, south korea (comma separated)" value="us, ca, uk" />
-        <span id="custom-hint" style="font-size:12px;color:var(--warn);" hidden></span>
+        <label for="scope" class="field-label">Destinations</label>
+        <div class="destination">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+          <select id="scope">
+            <option value="all">All 16 countries</option>
+            <option value="us">United States only</option>
+            <option value="eu">Europe (UK, DE, FR, NL)</option>
+            <option value="custom">Custom countries</option>
+          </select>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+        <div id="custom-row" hidden>
+          <label for="custom-codes" class="field-label">Country names or codes</label>
+          <input type="text" id="custom-codes" placeholder="e.g. us, ca, uk, South Korea" value="us, ca, uk" aria-describedby="custom-hint" />
+          <span id="custom-hint" role="alert" hidden></span>
+        </div>
+        <p id="instructions"></p>
       </div>
 
       <div class="code-box">
         <div class="code-bar">
-          <span id="prompt-label">Paste into your agent inside the folder containing your CV / notes</span>
-          <button class="btn btn-primary" id="copy-btn" type="button">Copy</button>
+          <div class="code-title">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6 6 6-6 6m9 0h7"/></svg>
+            <span id="prompt-label">Prompt preview</span>
+          </div>
+          <button class="btn" id="copy-btn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></svg>
+            <span id="copy-label" aria-live="polite">Copy prompt</span>
+          </button>
         </div>
-        <pre class="prompt" id="prompt-code"></pre>
-      </div>
-
-      <div class="steps">
-        <div class="step">
-          <div class="step-num">STEP 01</div>
-          <div class="step-title">Reads schema</div>
-          <div class="step-desc">Agent calls <code>uvx borderless schema</code> and maps your local CV, Scholar, and letters into <code>profile.yaml</code>.</div>
-        </div>
-        <div class="step">
-          <div class="step-num">STEP 02</div>
-          <div class="step-title">Validates &amp; scores</div>
-          <div class="step-desc">Runs <code>validate --json</code> then <code>borderless --json</code> using deterministic criteria rules.</div>
-        </div>
-        <div class="step">
-          <div class="step-num">STEP 03</div>
-          <div class="step-title">Agent does the rest</div>
-          <div class="step-desc">Your agent reviews gaps, compares countries, and builds a concrete evidence plan—no extra API key needed.</div>
-        </div>
+        <p id="copy-feedback" role="status" hidden></p>
+        <pre class="prompt" id="prompt-code" aria-labelledby="prompt-label"></pre>
       </div>
     </div>
+    <p class="privacy">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>
+      Borderless runs locally. Your coding agent may share files with its provider.
+    </p>
   </section>
 
   <!-- TAB 2: LOCAL REPORT VIEWER -->
   <section id="p-viewer" role="tabpanel" aria-labelledby="t-viewer" hidden>
+    <div class="section-heading">
+      <h1>Report viewer</h1>
+      <p>Open your report or try the example. Your file stays in this browser.</p>
+    </div>
     <div class="card">
       <div class="dropzone" id="dropzone">
         <div>
           <strong>Drop a local <code>report.json</code></strong>
           <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">
-            Generate with <code>uvx borderless -p profile.yaml --json &gt; report.json</code>. Parsed strictly in-browser.
+            <code>uvx borderless -p profile.yaml --json &gt; report.json</code>
           </div>
         </div>
         <div class="dropzone-actions">
@@ -540,7 +570,7 @@
       </div>
 
       <div id="paste-panel" hidden style="margin-bottom:14px;">
-        <textarea id="paste-input" placeholder="Paste the JSON output from `uvx borderless -p profile.yaml --json` here..."></textarea>
+        <textarea id="paste-input" aria-label="Report JSON" placeholder="Paste the JSON output from `uvx borderless -p profile.yaml --json` here..."></textarea>
         <div style="margin-top:8px;display:flex;gap:8px;">
           <button class="btn btn-primary" id="render-paste-btn" type="button">Render report</button>
           <button class="btn" id="cancel-paste-btn" type="button">Close</button>
@@ -554,30 +584,38 @@
 
   <!-- TAB 3: PATHWAY EXPLORER -->
   <section id="p-explore" role="tabpanel" aria-labelledby="t-explore" hidden>
+    <div class="section-heading">
+      <h1>Pathway explorer</h1>
+      <p>Browse the pathways Borderless evaluates and find the country flags for the CLI.</p>
+    </div>
     <div class="card">
-      <div class="input-row">
-        <input type="text" id="explore-search" placeholder="Search country, visa name, or code (e.g. uk, blue card, eb-1a)..." />
-      </div>
+      <input type="text" id="explore-search" aria-label="Search pathways" placeholder="Search by country, visa name or code" />
       <div class="chip-row" id="explore-filters">
         <button class="chip" data-filter="all" aria-pressed="true" type="button">All</button>
         <button class="chip" data-filter="permanent" aria-pressed="false" type="button">Permanent initial grant</button>
         <button class="chip" data-filter="temporary" aria-pressed="false" type="button">Temporary</button>
         <button class="chip" data-filter="bridge" aria-pressed="false" type="button">Bridge</button>
       </div>
-      <table class="data-table">
-        <thead>
-          <tr><th>Destination</th><th>Pathway</th><th>Initial Grant</th><th>CLI Flag</th><th>Notes</th></tr>
-        </thead>
-        <tbody id="explore-body"></tbody>
-      </table>
+      <div class="table-wrap" role="region" aria-label="Pathway results" tabindex="0">
+        <table class="data-table">
+          <thead>
+            <tr><th>Destination</th><th>Pathway</th><th>Initial grant</th><th>CLI flag</th><th>Notes</th></tr>
+          </thead>
+          <tbody id="explore-body"></tbody>
+        </table>
+      </div>
+      <p id="no-matches" role="status" hidden>No matching pathways. Try another search or filter.</p>
     </div>
   </section>
 
-  <footer>
-    <span>Directional evidence signals only — not filing readiness, legal eligibility, or legal advice.</span>
-    <span><a href="https://pypi.org/project/borderless/" target="_blank" rel="noopener">PyPI</a> · <a href="https://github.com/deven367/borderless" target="_blank" rel="noopener">Source</a></span>
-  </footer>
-</div>
+</main>
+<footer class="shell">
+  <span>Evidence ratings don’t establish eligibility, filing readiness or approval odds. This tool doesn’t provide legal advice.</span>
+  <span>
+    <a href="https://github.com/deven367/borderless/blob/main/SKILL.md" target="_blank" rel="noopener">SKILL.md</a>
+    <a href="https://pypi.org/project/borderless/" target="_blank" rel="noopener">PyPI</a>
+  </span>
+</footer>
 
 <script>
 (() => {
@@ -586,12 +624,20 @@
 
   // Theme toggle
   const themeBtn = document.getElementById('theme-btn');
+  const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+  function updateTheme() {
+    const theme = document.documentElement.dataset.theme;
+    const dark = theme ? theme === 'dark' : systemDark.matches;
+    themeBtn.setAttribute('aria-pressed', String(dark));
+    document.getElementById('moon').toggleAttribute('hidden', dark);
+    document.getElementById('sun').toggleAttribute('hidden', !dark);
+  }
   themeBtn.addEventListener('click', () => {
-    const cur = document.documentElement.dataset.theme;
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const next = cur ? (cur === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark');
-    document.documentElement.dataset.theme = next;
+    document.documentElement.dataset.theme = themeBtn.getAttribute('aria-pressed') === 'true' ? 'light' : 'dark';
+    updateTheme();
   });
+  systemDark.addEventListener('change', updateTheme);
+  updateTheme();
 
   // Tabs (with keyboard arrow/Home/End support)
   const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
@@ -616,102 +662,121 @@
     });
   });
 
-  // Tab 1: Prompt builder
-  let selectedAgent = 'claude';
-  let selectedScope = 'all';
+  // Prompt builder
+  const scope = document.getElementById('scope');
   const promptEl = document.getElementById('prompt-code');
-  const promptLabel = document.getElementById('prompt-label');
   const customRow = document.getElementById('custom-row');
   const customInput = document.getElementById('custom-codes');
   const customHint = document.getElementById('custom-hint');
+  const copyBtn = document.getElementById('copy-btn');
+  const copyLabel = document.getElementById('copy-label');
+  const feedback = document.getElementById('copy-feedback');
+  let copyTimer;
+  let mode = 'agent';
 
-  const VALID_CODES = new Set(Object.keys(PATHWAYS_CATALOG.country_codes || {}));
-  const ALIASES = PATHWAYS_CATALOG.aliases || {};
-
-  function resolveCustomCodes(raw) {
-    const tokens = raw.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
-    const resolved = [];
-    const invalid = [];
-    for (const token of tokens) {
-      if (VALID_CODES.has(token)) {
-        if (!resolved.includes(token)) resolved.push(token);
-      } else if (Object.prototype.hasOwnProperty.call(ALIASES, token)) {
-        const code = ALIASES[token];
-        if (!resolved.includes(code)) resolved.push(code);
-      } else {
-        invalid.push(token);
-      }
-    }
-    return { resolved, invalid };
+  const countries = Object.entries(PATHWAYS_CATALOG.country_codes);
+  const codes = new Map(Object.entries(PATHWAYS_CATALOG.aliases));
+  for (const [code, name] of countries) {
+    codes.set(code, code);
+    codes.set(name.toLowerCase(), code);
   }
+  const pathwayCount = PATHWAYS_CATALOG.us.length + PATHWAYS_CATALOG.international.length;
+  document.getElementById('pathway-count').textContent = pathwayCount + ' visa pathways';
+  document.getElementById('country-count').textContent = countries.length + ' countries';
+  scope.options[0].textContent = 'All ' + countries.length + ' countries';
 
-  function countryFlags() {
-    customHint.hidden = true;
-    if (selectedScope === 'us') return ' --country us';
-    if (selectedScope === 'eu') return ' --country uk --country de --country fr --country nl';
-    if (selectedScope === 'custom') {
-      const { resolved, invalid } = resolveCustomCodes(customInput.value);
-      if (invalid.length) {
-        customHint.textContent = 'Ignored unknown: ' + invalid.join(', ');
-        customHint.hidden = false;
-      }
-      return resolved.map(c => ' --country ' + c).join('');
+  function selectedCountries() {
+    if (scope.value === 'us') return ['us'];
+    if (scope.value === 'eu') return ['uk', 'de', 'fr', 'nl'];
+    if (scope.value === 'all') return [];
+    const tokens = customInput.value.toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
+    const invalid = tokens.filter(t => !codes.has(t));
+    if (!tokens.length || invalid.length) {
+      customHint.textContent = invalid.length
+        ? 'Unknown countries: ' + invalid.join(', ')
+        : 'Enter at least one country. Separate multiple countries with commas.';
+      customHint.hidden = false;
+      customInput.setAttribute('aria-invalid', 'true');
+      return null;
     }
-    return '';
+    return [...new Set(tokens.map(t => codes.get(t)))];
   }
 
   function renderPrompt() {
-    customRow.hidden = selectedScope !== 'custom';
-    const flags = countryFlags();
-    if (selectedAgent === 'cli') {
-      promptLabel.textContent = 'Run directly in your terminal (requires uv or Python 3.11+)';
-      promptEl.textContent =
-`# 1. Inspect the profile schema or generate a starter template
-uvx borderless schema --format yaml > profile.yaml
-
-# 2. Validate your filled profile.yaml (checks types, dates, metric consistency)
-uvx borderless validate -p profile.yaml --json
-
-# 3. Evaluate pathways and export structured JSON
-uvx borderless -p profile.yaml${flags} --json > report.json`;
+    const cli = mode === 'cli';
+    customRow.hidden = scope.value !== 'custom';
+    customHint.hidden = true;
+    customInput.removeAttribute('aria-invalid');
+    feedback.hidden = true;
+    clearTimeout(copyTimer);
+    copyLabel.textContent = cli ? 'Copy commands' : 'Copy prompt';
+    document.getElementById('prompt-label').textContent = cli ? 'CLI commands' : 'Prompt preview';
+    document.getElementById('instructions').textContent = cli
+      ? 'Run each step separately in a shell with uv installed. Fill in profile.yaml before validating it.'
+      : 'Open the folder with your CV in Claude Code, T3 Code, Codex, or Cursor and paste the prompt.';
+    const selected = selectedCountries();
+    copyBtn.disabled = !selected;
+    if (!selected) {
+      promptEl.textContent = 'Choose valid destinations to see the ' + (cli ? 'commands.' : 'prompt.');
       return;
     }
-    promptLabel.textContent = selectedAgent === 'claude'
-      ? 'Paste into Claude Code / T3 Code in the folder containing your CV or notes'
-      : 'Paste into Codex / Cursor in the folder containing your CV or notes';
-    promptEl.textContent =
-`Use \`uvx borderless\` to evaluate my visa pathways locally from the CV / notes in this folder:
+    const flags = selected.map(code => ' --country ' + code).join('');
+    const evaluate = 'uvx borderless -p profile.yaml' + flags + ' --json > report.json';
+    const validate = 'uvx borderless validate -p profile.yaml --json';
+    const output = cli
+      ? `# 1. Create a starter profile if needed, then edit it.
+test -e profile.yaml || uvx borderless schema --format yaml > profile.yaml
 
-1. Run \`uvx borderless schema\` to inspect exact profile.yaml fields and validation rules.
-2. Ask me only for missing high-impact facts (country of birth, exact degree completion status, peer-reviewed flag on papers, citation metrics, judging venues, offers).
-3. Write \`profile.yaml\` locally (never commit personal data) and run \`uvx borderless validate -p profile.yaml --json\` until valid.
-4. Run \`uvx borderless -p profile.yaml${flags} --json\` and summarize:
-   - Strongest pathways today with concrete evidence signals
-   - Exact gaps keeping borderline criteria from turning Strong
-   - Highest-leverage next steps over the next 6-12 months (noting this is directional evidence analysis, not legal advice)`;
+# 2. Validate your profile and fix errors.
+${validate}
+
+# 3. Save the results for the report viewer.
+${evaluate}`
+      : `Assess my visa evidence locally using the CV and notes in this folder.
+
+1. Run \`uvx borderless schema\`. Ask only about missing facts that could change the results, like degree completion or country of birth.
+2. Create profile.yaml from verified facts. Never commit personal data.
+3. Run \`${validate}\` and fix errors.
+4. Run \`${evaluate}\`.
+5. Summarize my strongest pathways, evidence gaps and a 6–12 month action plan. Avoid legal conclusions or approval predictions.`;
+
+    // Keep the displayed text identical to what gets copied.
+    promptEl.replaceChildren();
+    for (const part of output.split(/(^\d+\.|^#[^\n]*|`[^`]+`)/gm)) {
+      if (part.startsWith('#')) promptEl.append(el('span', { class: 'comment', text: part }));
+      else if (part.startsWith('`')) promptEl.append(el('span', { class: 'command', text: part }));
+      else if (/^\d+\.$/.test(part)) promptEl.append(el('span', { class: 'number', text: part }));
+      else promptEl.append(part);
+    }
   }
 
-  document.getElementById('agent-chips').addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-agent]');
+  document.getElementById('methods').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-mode]');
     if (!btn) return;
-    selectedAgent = btn.dataset.agent;
-    document.querySelectorAll('#agent-chips button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    mode = btn.dataset.mode;
+    document.querySelectorAll('#methods button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
     renderPrompt();
   });
-  document.getElementById('scope-chips').addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-scope]');
-    if (!btn) return;
-    selectedScope = btn.dataset.scope;
-    document.querySelectorAll('#scope-chips button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
-    renderPrompt();
-  });
+  scope.addEventListener('change', renderPrompt);
   customInput.addEventListener('input', renderPrompt);
 
-  const copyBtn = document.getElementById('copy-btn');
-  copyBtn.addEventListener('click', () => {
-    if (navigator.clipboard) navigator.clipboard.writeText(promptEl.textContent);
-    copyBtn.textContent = 'Copied';
-    setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1200);
+  copyBtn.addEventListener('click', async () => {
+    const output = promptEl.textContent;
+    feedback.hidden = true;
+    try {
+      await navigator.clipboard.writeText(output);
+      if (output !== promptEl.textContent) return;
+      clearTimeout(copyTimer);
+      copyLabel.textContent = 'Copied!';
+      copyTimer = setTimeout(() => {
+        copyLabel.textContent = mode === 'cli' ? 'Copy commands' : 'Copy prompt';
+      }, 1600);
+    } catch {
+      if (output !== promptEl.textContent) return;
+      window.getSelection().selectAllChildren(promptEl);
+      feedback.textContent = 'Clipboard unavailable. Copy the selected text manually.';
+      feedback.hidden = false;
+    }
   });
   renderPrompt();
 
@@ -916,7 +981,7 @@ uvx borderless -p profile.yaml${flags} --json > report.json`;
           el('td', {}, [strengthPill(String(p.strength || 'not_met'))]),
         ]));
       }
-      reportRoot.appendChild(el('table', { class: 'data-table' }, [
+      const table = el('table', { class: 'data-table' }, [
         el('thead', {}, [el('tr', {}, [
           el('th', { text: 'Country' }),
           el('th', { text: 'Pathway' }),
@@ -924,7 +989,8 @@ uvx borderless -p profile.yaml${flags} --json > report.json`;
           el('th', { text: 'Fit' }),
         ])]),
         tbody,
-      ]));
+      ]);
+      reportRoot.appendChild(el('div', { class: 'table-wrap' }, [table]));
     }
   }
 
@@ -973,9 +1039,6 @@ uvx borderless -p profile.yaml${flags} --json > report.json`;
   });
   document.getElementById('load-example-btn').addEventListener('click', () => renderReport(EXAMPLE_REPORT));
 
-  // Preload example report so tab 2 is immediately informative
-  renderReport(EXAMPLE_REPORT);
-
   // Tab 3: Pathway explorer
   const allPathways = [
     ...(PATHWAYS_CATALOG.us || []).map(p => ({
@@ -1006,6 +1069,7 @@ uvx borderless -p profile.yaml${flags} --json > report.json`;
         el('td', { text: p.notes }),
       ]));
     }
+    document.getElementById('no-matches').hidden = exploreBody.childElementCount > 0;
   }
 
   document.getElementById('explore-filters').addEventListener('click', (e) => {
