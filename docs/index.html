@@ -252,7 +252,7 @@
     font-size: 14px;
   }
   .privacy svg { margin-top: 2px; color: var(--accent); }
-  .privacy code { background: transparent; font-size: 1em; padding: 0; }
+  .privacy a { color: var(--accent); text-underline-offset: 2px; }
   .section-heading { padding: 42px 0 24px; }
   .section-heading p { color: var(--muted); margin-top: 6px; }
   .label {
@@ -502,7 +502,10 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>
       <p id="privacy-note">Before sharing your CV with a cloud agent, <strong>enable Zero Data Retention (ZDR)</strong> if available.
         ZDR limits storage, but your AI provider still receives and processes what you send.
-        To keep your data on this device, use <strong>CLI commands</strong> without <code>--review</code>.</p>
+        To keep your data on this device, use the <strong>CLI commands</strong> below. For AI feedback, review the report with a local LLM running in
+        <a href="https://github.com/ggml-org/llama.cpp" target="_blank" rel="noopener noreferrer">llama.cpp</a>,
+        <a href="https://docs.ollama.com/quickstart" target="_blank" rel="noopener noreferrer">Ollama</a>, or
+        <a href="https://unsloth.ai/docs" target="_blank" rel="noopener noreferrer">Unsloth Studio</a>.</p>
     </div>
 
     <div class="card builder">
