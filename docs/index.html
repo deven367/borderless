@@ -243,8 +243,16 @@
   .prompt .number { color: #ff9966; }
   .prompt .command { color: #98dfcc; }
   .prompt .comment { color: #acbcd4; }
-  .privacy { justify-content: center; color: var(--muted); font-size: 13px; margin: 18px 0; }
-  .privacy svg { width: 16px; height: 16px; }
+  .privacy {
+    align-items: flex-start;
+    background: light-dark(#fff2e6, #262331);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    font-size: 14px;
+  }
+  .privacy svg { margin-top: 2px; color: var(--accent); }
+  .privacy code { background: transparent; font-size: 1em; padding: 0; }
   .section-heading { padding: 42px 0 24px; }
   .section-heading p { color: var(--muted); margin-top: 6px; }
   .label {
@@ -423,8 +431,6 @@
     .hero p { margin-top: 15px; font-size: 16px; }
     .methods, .settings h2 { margin-bottom: 15px; }
     #instructions { margin-top: 12px; }
-    .privacy { align-items: baseline; }
-    .privacy svg { align-self: flex-start; margin-top: 2px; }
   }
   @media (max-width: 600px) {
     .shell { width: calc(100% - 32px); }
@@ -492,6 +498,13 @@
       <img src="passport.svg" width="640" height="380" alt="" />
     </div>
 
+    <div class="privacy" role="note">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>
+      <p id="privacy-note">Before sharing your CV with a cloud agent, <strong>enable Zero Data Retention (ZDR)</strong> if available.
+        ZDR limits storage, but your AI provider still receives and processes what you send.
+        To keep your data on this device, use <strong>CLI commands</strong> without <code>--review</code>.</p>
+    </div>
+
     <div class="card builder">
       <div class="settings">
         <h2>Get started</h2>
@@ -532,7 +545,7 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6 6 6-6 6m9 0h7"/></svg>
             <span id="prompt-label">Prompt preview</span>
           </div>
-          <button class="btn" id="copy-btn" type="button">
+          <button class="btn" id="copy-btn" type="button" aria-describedby="privacy-note">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></svg>
             <span id="copy-label" aria-live="polite">Copy prompt</span>
           </button>
@@ -541,10 +554,6 @@
         <pre class="prompt" id="prompt-code" aria-labelledby="prompt-label"></pre>
       </div>
     </div>
-    <p class="privacy">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>
-      Borderless runs locally. Your coding agent may share files with its provider.
-    </p>
   </section>
 
   <!-- TAB 2: LOCAL REPORT VIEWER -->
