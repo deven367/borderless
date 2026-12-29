@@ -2,7 +2,7 @@
 
 [![PyPI](https://img.shields.io/pypi/v/borderless)](https://pypi.org/project/borderless/)
 [![Python](https://img.shields.io/pypi/pyversions/borderless)](https://pypi.org/project/borderless/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-blue.svg)](LICENSE)
 
 A CLI that scores candidate profile evidence across US employment-based immigration categories (**EB-1A**, **EB-1B**, **EB2-NIW**, **O-1A**) and **15 international destinations (18 skilled-migration / talent pathways)**.
 
@@ -174,4 +174,4 @@ uv run pytest
 
 ## License
 
-MIT
+[MIT + NO CLAUDE License (`MITNC-1.0`)](LICENSE) (`LicenseRef-MITNC-1.0`) — permissive MIT-style terms for everyone except Anthropic, PBC.

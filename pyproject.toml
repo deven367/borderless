@@ -3,7 +3,7 @@ name = "borderless"
 version = "0.3.0"
 description = "Evaluate profile evidence for US and international talent/skilled-migration visas"
 readme = "README.md"
-license = "MIT"
+license = "LicenseRef-MITNC-1.0"
 license-files = ["LICENSE"]
 authors = [{name = "Deven Mistry"}]
 keywords = ["visa", "immigration", "eb1a", "eb1b", "niw", "o1a", "global-talent", "cli"]
